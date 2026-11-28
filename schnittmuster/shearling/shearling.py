@@ -54,7 +54,7 @@ S = dict(
     tasche_oben=(17.0, 37.0), tasche_unten=(20.0, 54.0), paspel=3.0,
     # Kragen
     kragen_hoehe_hm=13.0, kragen_hoehe_vorn=12.0, kragen_hub=1.5, kragen_ecke=3.0,
-    kragen_klapp=2 / 3,     # Klappnaht (Steg/Fall) auf 2/3 der Kragenhöhe
+    kragen_klapp=1 / 3,     # Klappnaht (Steg/Fall) auf 1/3 der Kragenhöhe: Steg unten 1/3, Fall oben 2/3
     kragen_spreizung=1.0,   # Fall an der Außenkante je Schnitt aufspreizen (3 Schnitte)
 )
 S["seite_v"] = dict(brust=S["brust"] / 2 - S["seite_h"]["brust"], saum=S["saum"] / 2 - S["seite_h"]["saum"])
@@ -112,7 +112,7 @@ def glaetten(pts, sigma=1.2, schritt=0.2):
 
 
 def kragen(l_halb):
-    """Großer Kragen aus zwei Teilen: Steg bis 2/3 der Höhe, darüber der Fall.
+    """Großer Kragen aus zwei Teilen: Steg unteres Drittel, darüber der Fall (2/3).
     An der Klappnaht klappt der Fall nach außen um (Fell zeigt); der Fall ist an der Außenkante
     aufgespreizt, damit er umgeklappt außen über dem Steg Platz hat."""
     lh, hub = S["halsweite_h"], S["kragen_hub"]
@@ -296,15 +296,14 @@ def bauen():
     for m_ in ki["marken"]:
         g.knips(KSt, "Klappnaht", m_, von_ende=True, zug=NZ)
         g.knips(KFa, "Klappnaht", m_, zug=NZ)
-    g.fadenlauf(KSt, (3, -sh_ / 2 + 0.3), (11, -sh_ / 2 + 0.3), label=STRICH, g=0.5)
-    g.text(KSt, (15.5, -sh_ / 2 - 1.2), "KRAGENSTEG", 1.1, gewicht="bold")
-    g.text(KSt, (15.5, -sh_ / 2 - 0.2), "2× gegengleich · hintere Mitte genäht", 0.5)
-    g.text(KSt, (15.5, -sh_ / 2 + 0.6), "Vorderkante roh", 0.42)
-    g.text(KSt, (15.5, -sh_ / 2 + 1.3), "Fall an der Klappnaht nach außen umklappen", 0.42)
+    g.fadenlauf(KSt, (3.0, -2.6), (8.0, -2.6), label="STRICH", g=0.35)
+    g.text(KSt, (15.5, -3.0), "KRAGENSTEG", 0.7, gewicht="bold")
+    g.text(KSt, (15.5, -2.35), "2× gegengleich · hintere Mitte genäht", 0.38)
+    g.text(KSt, (15.5, -1.8), "Vorderkante roh · Fall an der Klappnaht nach außen umklappen", 0.3)
     g.text(KSt, (ki["lh"], 0.8), "Schulter", 0.5)
-    g.masslinie(KSt, (0.6, 0), (0.6, -sh_), f"Steg {g.zahl(sh_)} (2/3)", t=0.5, g=0.5, unten=True)
-    g.nahtmass(KSt, "Ansatz", "Ansatz", f=0.75, g=0.5)
-    g.nahtmass(KSt, "Klappnaht", "Klappnaht", f=0.3, g=0.5, rein=0.7)
+    g.masslinie(KSt, (0.6, 0), (0.6, -sh_), f"Steg {g.zahl(sh_)} (1/3)", t=0.5, g=0.45, unten=True)
+    g.nahtmass(KSt, "Ansatz", "Ansatz", f=0.2, g=0.45, rein=0.5)
+    g.nahtmass(KSt, "Klappnaht", "Klappnaht", f=0.75, g=0.45, rein=0.6)
     ab = ki["abbilden"]
     g.fadenlauf(KFa, (1.6, -sh_ - fh_ * 0.7), (4.6, -sh_ - fh_ * 0.7), label="STRICH", g=0.3)
     for (x_, fy, txt, gr, gw) in ((14.0, 0.45, "KRAGENFALL", 0.85, "bold"),

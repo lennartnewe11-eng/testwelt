@@ -53,13 +53,13 @@ Zubehör: teilbarer Reißverschluss ca. 60 cm, 3 Schnallen (ca. 3,5–4 cm), Led
   (37 bzw. 54 cm unter der hinteren Mitte am Halsloch). Fellpaspel 3 cm zur Seitennaht hin.
 - **Bund**: 8 cm hoch, an der Seitennaht je ein Riegel mit Schnalle.
 - **Kragen** aus zwei Teilen, gesamt 13 cm hoch in der hinteren Mitte, 12 cm vorne, obere Vorderecke 3 cm gerundet;
-  Ansatz = halbes Halsloch (23,2 cm). Die **Klappnaht** liegt auf **2/3 der Höhe** (8,7 cm in der hinteren Mitte,
-  8 cm vorne): darunter der **Kragensteg**, darüber der **Kragenfall** (4,3 cm). An der Naht knickt das dicke Fell
-  sauber, der Fall klappt nach außen um und zeigt das Fell. Damit er umgeklappt außen über dem Steg Platz hat, ist
-  der Fall an drei Schnitten (5, 11, 17 cm ab hinterer Mitte) je 1 cm an der Außenkante gespreizt (Drehpunkt auf der
-  Klappnaht): Außenkante 20,7 → 23,7 cm, Klappnaht an Steg und Fall gleich lang (23,6 / 23,5 cm), Passknipse an
-  den Schnittstellen. Mehr oder weniger Spreizung: `kragen_spreizung` in `shearling.py`.
-  Kinnriemen quer über den Steg, Schnalle auf der Gegenseite.
+  Ansatz = halbes Halsloch (23,2 cm). Die **Klappnaht** liegt auf **1/3 der Höhe**: unten der **Kragensteg**
+  (4,3 cm in der hinteren Mitte, 4 cm vorne), darüber der **Kragenfall** (2/3: 8,7 cm hinten, 8 cm vorne).
+  An der Naht knickt das dicke Fell sauber, der Fall klappt nach außen um, zeigt das Fell und deckt den Steg ganz ab.
+  Damit er umgeklappt außen über dem Steg Platz hat, ist der Fall an drei Schnitten (5, 11, 17 cm ab hinterer Mitte)
+  je 1 cm an der Außenkante gespreizt (Drehpunkt auf der Klappnaht): Außenkante 20,7 → 23,7 cm, Klappnaht an Steg
+  und Fall gleich lang (23,4 cm), Passknipse an den Schnittstellen. Mehr oder weniger Spreizung: `kragen_spreizung`
+  in `shearling.py`. Kinnriemen quer über den Kragen, Schnalle auf der Gegenseite.
 - **Ärmel**: zweiteilig mit hinterer Naht, 0,5 cm Ellbogen-Mehrweite (leicht nach vorn gebogen),
   Kugel 0,5 cm Mehrweite.
 
