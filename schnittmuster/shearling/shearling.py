@@ -377,6 +377,10 @@ def main():
     n, nx, ny = g.pdf_a4(el, W, H, basis + "_A4.pdf", kontrolle, titel, kopf=kopf,
                          zugaben="NZ 1 cm, Säume 4 cm (nach außen umschlagen).",
                          kurz="Shearling-Fliegerjacke L")
+    for papier in ("A1", "A2"):
+        nb, bx, by, lage = g.pdf_bogen(el, W, H, basis + f"_{papier}.pdf", papier, titel,
+                                       kopf="Shearling-Fliegerjacke", kurz="Shearling-Fliegerjacke L")
+        print(f"{papier}: {nb} Bögen ({lage}, Raster {bx}×{by})")
     with open(os.path.join(HERE, "masse.json"), "w", encoding="utf-8") as f:
         json.dump(dict(koerper={k: {"wert": w, "quelle": q} for k, (w, q) in KOERPER.items()},
                        felldicke=FELL, konstruktion=S, kontrollmasse=kontrolle), f, ensure_ascii=False, indent=2)

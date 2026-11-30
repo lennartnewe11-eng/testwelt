@@ -1256,21 +1256,14 @@ def pdf_gross(elemente, W, H, pfad, titel, kopf="Grundschnitt Jacke"):
     c.save()
 
 
-def pdf_a4(elemente, W, H, pfad, kontrolle, titel, kopf="Grundschnitt Jacke · Gr. L · slim",
-           zugaben="Nahtzugabe 1,5 cm, Saumzugabe 3 cm enthalten.", kurz="Grundschnitt Jacke L"):
-    from reportlab.lib.units import cm
-    from reportlab.pdfgen import canvas
-    PW, PH = 21.0, 29.7
-    RAND = 1.2
-    TW, TH = PW - 2 * RAND, PH - 2 * RAND
-    nx, ny = math.ceil(W / TW), math.ceil(H / TH)
-    # welche Kacheln enthalten etwas?
+def belegte_kacheln(elemente, nx, ny, TW, TH):
+    """Kacheln (Spalte, Reihe), auf denen etwas liegt; leere werden nicht gedruckt."""
     belegt = set()
     for e in elemente:
         pts = e[1][None, :] if e[0] == "text" else e[1]
         for x, y in pts:
             belegt.add((int(x // TW), int(y // TH)))
-    # Linien zwischen Punkten können Kacheln überspannen: Nachbarn auffüllen
+    # Linien zwischen Punkten können Kacheln überspannen: Zwischenpunkte prüfen
     for e in elemente:
         if e[0] == "text":
             continue
@@ -1279,7 +1272,78 @@ def pdf_a4(elemente, W, H, pfad, kontrolle, titel, kopf="Grundschnitt Jacke · G
             for t in np.linspace(0, 1, 12):
                 x, y = a + t * (b - a)
                 belegt.add((int(x // TW), int(y // TH)))
-    kacheln = [(i, j) for j in range(ny) for i in range(nx) if (i, j) in belegt]
+    return belegt, [(i, j) for j in range(ny) for i in range(nx) if (i, j) in belegt]
+
+
+def kacheln_drucken(c, elemente, H, kacheln, PW, PH, RAND, TW, TH, kurz, hinweis=None):
+    """Je Kachel eine Seite: Ausschnitt 1:1, Rahmen, Kachelname, Nachbarn, Passmarken."""
+    from reportlab.lib.units import cm
+    spalten = "ABCDEFGHIJKLMNOP"
+    for n, (i, j) in enumerate(kacheln, start=1):
+        c.saveState()
+        c.translate(RAND * cm, RAND * cm)
+        p = c.beginPath()
+        p.rect(0, 0, TW * cm, TH * cm)
+        c.clipPath(p, stroke=0)
+        c.translate(-i * TW * cm, -(H - (j + 1) * TH) * cm)
+        # Koordinaten: pdf_zeichnen nutzt (H - y); Kachel j deckt y in [j*TH, (j+1)*TH]
+        pdf_zeichnen(c, elemente, H)
+        c.restoreState()
+        # Rahmen + Beschriftung
+        c.setStrokeColorRGB(0.6, 0.6, 0.6)
+        c.setLineWidth(0.4)
+        c.setDash([])
+        c.rect(RAND * cm, RAND * cm, TW * cm, TH * cm)
+        c.setFillColorRGB(0.3, 0.3, 0.3)
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(RAND * cm, (PH - RAND + 0.4) * cm, f"{spalten[i]}{j + 1}")
+        c.setFont("Helvetica", 7)
+        c.drawRightString((PW - RAND) * cm, (PH - RAND + 0.4) * cm,
+                          f"{kurz} · Seite {n}/{len(kacheln)} · links an {spalten[i - 1] + str(j + 1) if i else '–'}, oben an {spalten[i] + str(j) if j else '–'}")
+        if hinweis:
+            c.drawString(RAND * cm, (RAND - 0.55) * cm, hinweis)
+        # Passmarken in Rahmenmitte
+        c.setStrokeColorRGB(0, 0, 0)
+        for (x, y, dx, dy) in ((RAND + TW / 2, RAND, 0, 1), (RAND + TW / 2, RAND + TH, 0, -1),
+                               (RAND, RAND + TH / 2, 1, 0), (RAND + TW, RAND + TH / 2, -1, 0)):
+            c.line((x - 0.4 * dy) * cm, (y - 0.4 * dx) * cm, (x + 0.4 * dy) * cm, (y + 0.4 * dx) * cm)
+            c.line(x * cm, y * cm, (x + 0.5 * dx) * cm, (y + 0.5 * dy) * cm)
+        c.showPage()
+
+
+PAPIER = {"A1": (59.4, 84.1), "A2": (42.0, 59.4), "A3": (29.7, 42.0)}
+
+
+def pdf_bogen(elemente, W, H, pfad, papier, titel, kopf="Grundschnitt Jacke", kurz="Grundschnitt Jacke L", rand=0.8):
+    """Großformat-Kacheln (A1/A2/A3) für den Copyshop; Hoch- oder Querformat, je nachdem was weniger Bögen braucht."""
+    from reportlab.lib.units import cm
+    from reportlab.pdfgen import canvas
+    best = None
+    for PW, PH in (PAPIER[papier], PAPIER[papier][::-1]):
+        TW, TH = PW - 2 * rand, PH - 2 * rand
+        nx, ny = math.ceil(W / TW), math.ceil(H / TH)
+        _, kacheln = belegte_kacheln(elemente, nx, ny, TW, TH)
+        if best is None or len(kacheln) < len(best[-1]):
+            best = (PW, PH, TW, TH, nx, ny, kacheln)
+    PW, PH, TW, TH, nx, ny, kacheln = best
+    c = canvas.Canvas(pfad, pagesize=(PW * cm, PH * cm))
+    c.setTitle(f"{kopf} – {titel} – {papier}")
+    hinweis = (f"{kopf} · {titel} · {papier} · mit 100 % drucken, Kontrollquadrat 10 × 10 cm nachmessen · "
+               "Rand links/oben abschneiden und auf den Rahmen des Nachbarbogens kleben")
+    kacheln_drucken(c, elemente, H, kacheln, PW, PH, rand, TW, TH, kurz, hinweis=hinweis)
+    c.save()
+    return len(kacheln), nx, ny, "quer" if PW > PH else "hoch"
+
+
+def pdf_a4(elemente, W, H, pfad, kontrolle, titel, kopf="Grundschnitt Jacke · Gr. L · slim",
+           zugaben="Nahtzugabe 1,5 cm, Saumzugabe 3 cm enthalten.", kurz="Grundschnitt Jacke L"):
+    from reportlab.lib.units import cm
+    from reportlab.pdfgen import canvas
+    PW, PH = 21.0, 29.7
+    RAND = 1.2
+    TW, TH = PW - 2 * RAND, PH - 2 * RAND
+    nx, ny = math.ceil(W / TW), math.ceil(H / TH)
+    belegt, kacheln = belegte_kacheln(elemente, nx, ny, TW, TH)
     c = canvas.Canvas(pfad, pagesize=(PW * cm, PH * cm))
     c.setTitle(f"{kopf} – {titel} – A4 zum Zusammenkleben")
     spalten = "ABCDEFGHIJKLMNOP"
@@ -1338,34 +1402,7 @@ def pdf_a4(elemente, W, H, pfad, kontrolle, titel, kopf="Grundschnitt Jacke · G
     c.drawString(2 * cm, 1.5 * cm, f"Erstellt {date.today().strftime('%d.%m.%Y')} · {len(kacheln)} Druckseiten folgen")
     c.showPage()
 
-    for n, (i, j) in enumerate(kacheln, start=1):
-        c.saveState()
-        c.translate(RAND * cm, RAND * cm)
-        p = c.beginPath()
-        p.rect(0, 0, TW * cm, TH * cm)
-        c.clipPath(p, stroke=0)
-        c.translate(-i * TW * cm, -(H - (j + 1) * TH) * cm)
-        # Koordinaten: pdf_zeichnen nutzt (H - y); Kachel j deckt y in [j*TH, (j+1)*TH]
-        pdf_zeichnen(c, elemente, H)
-        c.restoreState()
-        # Rahmen + Beschriftung
-        c.setStrokeColorRGB(0.6, 0.6, 0.6)
-        c.setLineWidth(0.4)
-        c.setDash([])
-        c.rect(RAND * cm, RAND * cm, TW * cm, TH * cm)
-        c.setFillColorRGB(0.3, 0.3, 0.3)
-        c.setFont("Helvetica-Bold", 10)
-        c.drawString(RAND * cm, (PH - 0.8) * cm, f"{spalten[i]}{j + 1}")
-        c.setFont("Helvetica", 7)
-        c.drawRightString((PW - RAND) * cm, (PH - 0.8) * cm,
-                          f"{kurz} · Seite {n}/{len(kacheln)} · links an {spalten[i - 1] + str(j + 1) if i else '–'}, oben an {spalten[i] + str(j) if j else '–'}")
-        # Passmarken in Rahmenmitte
-        c.setStrokeColorRGB(0, 0, 0)
-        for (x, y, dx, dy) in ((RAND + TW / 2, RAND, 0, 1), (RAND + TW / 2, RAND + TH, 0, -1),
-                               (RAND, RAND + TH / 2, 1, 0), (RAND + TW, RAND + TH / 2, -1, 0)):
-            c.line((x - 0.4 * dy) * cm, (y - 0.4 * dx) * cm, (x + 0.4 * dy) * cm, (y + 0.4 * dx) * cm)
-            c.line(x * cm, y * cm, (x + 0.5 * dx) * cm, (y + 0.5 * dy) * cm)
-        c.showPage()
+    kacheln_drucken(c, elemente, H, kacheln, PW, PH, RAND, TW, TH, kurz)
     c.save()
     return len(kacheln), nx, ny
 
@@ -1378,6 +1415,9 @@ def main():
         svg(elemente, W, H, basis + "_1zu1.svg")
         pdf_gross(elemente, W, H, basis + "_A0.pdf", titel)
         n, nx, ny = pdf_a4(elemente, W, H, basis + "_A4.pdf", kontrolle, titel)
+        for papier in ("A1", "A2"):
+            nb, bx, by, lage = pdf_bogen(elemente, W, H, basis + f"_{papier}.pdf", papier, titel)
+            print(f"  {papier}: {nb} Bögen ({lage}, Raster {bx}×{by})")
         with open(os.path.join(HERE, f"masse_{v}.json"), "w", encoding="utf-8") as f:
             json.dump(dict(variante=titel,
                            koerper={k: {"wert": w, "quelle": q} for k, (w, q) in KOERPER.items()},
