@@ -1,0 +1,248 @@
+<title>LEVELup! Markenblatt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Open+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: Markenblatt einer Schülermesse, freundlich und klar wie zusammenwedemark.de
+   IDEA   gedrucktes Markenblatt des Vereins: Logo-Bogen, Farbfelder, Elemente zum Ausschneiden
+   PICTURE das Logo groß auf waldgrüner Fläche über dem Vierfarb-Streifen der Website
+   COLOUR Waldgrün #122707, Logo-Grün #71B40F, Pastell #EEF6E2, Weiß; Streifen Rot/Blau/Gold/Türkis
+   TYPE   Open Sans 800/600/400 + Caveat 700 (beides von der Website)
+   LAYOUT Kopfband voll breit, darunter Abschnitte als Raster aus Kacheln; Telefon: eine Spalte */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1c05);--soft:light-dark(#eef6e2,#16290b);--ink:light-dark(#122707,#eef6e2);--muted:light-dark(#2e6b0c,#c8e8a3);--line:light-dark(#c8e8a3,#2b4a18);--deep:#122707;--logo:#71b40f;--tint:#80ea3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:800}
+h2{font-size:clamp(28px,4vw,40px)}
+h3{font-size:18px;letter-spacing:-.01em}
+.hand{font-family:Caveat,cursive;font-weight:700;color:var(--muted);font-size:26px;line-height:1.1;margin:0 0 6px}
+.lead{max-width:62ch;margin:12px 0 0}
+.hero{background:var(--deep);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem);padding-bottom:0;position:relative}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-bottom:clamp(32px,5vw,64px)}
+.hero img.main{width:100%;display:block}
+.hero .hand{color:var(--tint);font-size:30px}
+.hero p{color:#c8e8a3;margin:10px 0 0;max-width:46ch}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin-top:22px;font-size:15px}
+.facts dt{color:var(--tint);font-weight:600}.facts dd{margin:0;color:#fff}
+.stripe{display:grid;grid-template-columns:repeat(4,1fr);height:10px;margin-inline:calc(-1*max(5vw,16px))}
+.stripe i:nth-child(1){background:#cc3300}.stripe i:nth-child(2){background:#3300dd}.stripe i:nth-child(3){background:#ffcc00}.stripe i:nth-child(4){background:#44ccdd}
+.idea{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.idea div{background:var(--soft);border-radius:14px;padding:20px}
+.idea img{max-height:96px;max-width:100%;width:auto;height:auto;display:block;margin-bottom:14px}
+.idea p{margin:6px 0 0;font-size:15px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin-top:24px}
+.sw div{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.sw b{display:block;height:84px}
+.sw span{display:block;padding:10px 12px 12px;font-size:14px;line-height:1.35}
+.sw code{font:600 14px/1.3 ui-monospace,Menlo,monospace}
+.sw em{display:block;font-style:normal;color:var(--muted);font-size:13px;margin-top:3px}
+.subh{margin:34px 0 0;font-size:20px}
+.type{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:24px}
+.type div{background:var(--soft);border-radius:14px;padding:22px}
+.type .big{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.type .cav{font-family:Caveat,cursive;font-size:56px;font-weight:700;line-height:1;color:var(--muted)}
+.type p{margin:10px 0 0;font-size:15px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:18px;margin-top:24px}
+.gal.wide{grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr))}
+.tile{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.pv{display:flex;align-items:center;justify-content:center;padding:18px;min-height:190px;background:#fff}
+.pv.d{background:#122707}.pv.p{background:#eef6e2}.pv.chk{background:repeating-conic-gradient(#eef0ec 0 25%,#fff 0 50%) 0 0/18px 18px}
+.pv img{max-height:240px;max-width:100%;display:block}
+.pv.tall img{max-height:360px}
+.meta{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.meta p{margin:0;font-size:14px;color:var(--muted)}
+.dl{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.dl a{font-size:13px;font-weight:600;text-decoration:none;border:1.5px solid var(--logo);border-radius:999px;padding:4px 12px}
+.dl a:hover{background:var(--logo);color:#122707}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:24px}
+.rules div{background:var(--soft);border-radius:14px;padding:20px}
+.rules ul{margin:8px 0 0;padding-left:20px}.rules li{margin:4px 0}
+.alt{background:var(--soft)}
+.alt .tile{background:var(--bg)}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:820px){.hero .grid{grid-template-columns:minmax(0,1fr)}.idea{grid-template-columns:minmax(0,1fr)}.type,.rules{grid-template-columns:minmax(0,1fr)}.gal.wide{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<header class="band hero">
+  <div class="wrap grid">
+    <img class="main" src="svg/logo-quer-negativ.svg" alt="LEVELup! Logo: Signet mit Ring, Dreieck und zwei Chevrons, daneben der Schriftzug LEVEL und hochgestellt up!">
+    <div>
+      <p class="hand">Markenblatt</p>
+      <h1 style="font-size:clamp(34px,4.6vw,52px)">Logo und Elemente für LEVELup!</h1>
+      <p>Abgeleitet aus dem Auftritt von #zusammenwedemark: gleiche Grüntöne, gleiche Schriften, gleicher Vierfarb-Streifen.</p>
+      <dl class="facts">
+        <dt>Messe</dt><dd>Do, 4. März 2027</dd>
+        <dt>Ort</dt><dd>Schulzentrum Mellendorf, CampusW</dd>
+        <dt>Dateien</dt><dd>48 Motive, je als SVG und PNG</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="stripe"><i></i><i></i><i></i><i></i></div>
+</header>
+
+<section class="band"><div class="wrap">
+  <p class="hand">Die Idee</p>
+  <h2>Der Schriftzug steigt selbst ein Level auf</h2>
+  <div class="idea">
+    <div><img src="svg/signet-farbig.svg" alt=""><h3>Signet aus dem Vereinslogo</h3><p>Ring und grünes Dreieck stammen aus dem #zusammenwedemark-Logo. Das „Play"-Dreieck ist nach oben gedreht und bricht aus dem Ring aus.</p></div>
+    <div><img src="svg/logo-wortmarke-farbig.svg" alt=""><h3>„up!" eine Stufe höher</h3><p>„LEVEL" steht auf der Grundlinie, „up!" sitzt eine Stufe darüber. So zeigt schon die Schrift den Aufstieg.</p></div>
+    <div><img src="svg/badge-erfolg-praktikum.svg" alt=""><h3>Sprache aus dem Spiel</h3><p>Level, Fortschrittsbalken, „Erfolg freigeschaltet": vertraute Bilder für Schüler:innen, auf Deutsch und ohne Kitsch.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <p class="hand">Farben</p>
+  <h2>Die Palette von zusammenwedemark.de</h2>
+  <p class="lead">Alle Werte stammen direkt aus dem Stylesheet der Website (Variablen <code>--color-zw-*</code>). Grün trägt, Waldgrün gibt Halt, der Vierfarb-Streifen setzt Akzente.</p>
+  <h3 class="subh">Grüntöne</h3>
+  <div class="sw" id="sw-green"></div>
+  <h3 class="subh">Akzente aus dem Farbstreifen</h3>
+  <div class="sw" id="sw-acc"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <p class="hand">Schrift</p>
+  <h2>Zwei Schriften, wie auf der Website</h2>
+  <div class="type">
+    <div><div class="big">Open Sans</div><p><b>ExtraBold 800</b> für den Schriftzug und Überschriften, <b>Bold 700</b> für die Unterzeile in Versalien, <b>Regular 400</b> für Fließtext. Kostenlos bei Google Fonts.</p></div>
+    <div><div class="cav">Caveat</div><p>Handschrift für kurze, persönliche Zeilen wie „Save the Date" oder „Aus der Wedemark in Deine Zukunft". Nie für Fließtext.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <p class="hand">Logo</p>
+  <h2>Logo-Varianten</h2>
+  <p class="lead">Querformat für Briefköpfe, Webseiten und Banner; gestapelt für quadratische Flächen, Roll-ups und Plakate. Die Schrift ist in Pfade umgewandelt, die Dateien brauchen also keine installierte Schrift.</p>
+  <div class="gal wide" id="g-logo"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <p class="hand">Zum Einfügen</p>
+  <h2>Sticker, Badges und Infografiken</h2>
+  <div class="gal" id="g-el"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <p class="hand">Flächen</p>
+  <h2>Muster, Streifen und Treppen</h2>
+  <div class="gal" id="g-bg"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <p class="hand">Vorlagen</p>
+  <h2>Social Media, Web und Plakat</h2>
+  <div class="gal" id="g-tpl"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <p class="hand">Regeln</p>
+  <h2>So bleibt das Logo stark</h2>
+  <div class="rules">
+    <div><h3>Bitte so</h3><ul>
+      <li>Rundum Freiraum lassen, mindestens so breit wie das „L" in LEVEL.</li>
+      <li>Querlogo ab 35 mm (Druck) bzw. 160 px (Bildschirm) Breite, Signet allein ab 16 px.</li>
+      <li>Auf Fotos nur mit ruhiger Fläche dahinter, sonst die Negativ-Variante auf Waldgrün nehmen.</li>
+      <li>Einfarbig (schwarz oder weiß), wenn nur eine Druckfarbe zur Verfügung steht.</li>
+    </ul></div>
+    <div><h3>Bitte nicht</h3><ul>
+      <li>„up!" auf die Grundlinie zurücksetzen: die Stufe ist die Idee.</li>
+      <li>Verzerren, drehen, Schatten oder Kontur ergänzen.</li>
+      <li>Farben tauschen oder Akzentfarben für den Schriftzug verwenden.</li>
+      <li>Unterzeile in einer anderen Schrift neu setzen.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  Entwurf für #zusammenwedemark · Farben und Schriften nach zusammenwedemark.de · Quelldateien und Erzeugungsskript im Ordner <code>levelup-design/</code>.
+</div></footer>
+
+<script>
+{
+const green=[
+  ['#71B40F','Logo-Grün','green-logo','Ring, „up!", Hauptfarbe'],
+  ['#449911','Grün','green','Flächen, Stufen'],
+  ['#2E6B0C','Dunkelgrün','green-dark','Unterzeile, Text auf hell'],
+  ['#1C3A0D','Waldgrün','forest','Muster auf dunkel'],
+  ['#122707','Waldgrün tief','forest-deep','„LEVEL", dunkle Flächen'],
+  ['#80EA3E','Leuchtgrün','green-tint','Akzent auf dunkel'],
+  ['#C8E8A3','Hellgrün','green-30','Text auf dunkel, Linien'],
+  ['#EEF6E2','Pastellgrün','green-pastel','helle Hintergründe'],
+];
+const acc=[
+  ['#CC3300','Rot','red','Streifen'],['#3300DD','Blau','blue','Streifen'],['#FFCC00','Gold','gold','Streifen, Sticker'],['#44CCDD','Türkis','turquoise','Streifen'],['#990088','Beere','berry','Zitate, sparsam'],
+];
+const sw=a=>a.map(([h,n,v,u])=>`<div><b style="background:${h}"></b><span><strong>${n}</strong><br><code>${h}</code><em>--color-zw-${v}<br>${u}</em></span></div>`).join('');
+document.getElementById('sw-green').innerHTML=sw(green);
+document.getElementById('sw-acc').innerHTML=sw(acc);
+
+// [Datei, Titel, Hintergrund der Vorschau (w=weiß, d=dunkel, p=pastell, c=kariert), Einsatz]
+const logo=[
+  ['logo-quer-farbig','Quer, farbig','c','Standard auf hellem Grund'],
+  ['logo-quer-negativ','Quer, negativ','w','auf Waldgrün, mit Fläche'],
+  ['logo-gestapelt-farbig','Gestapelt, farbig','c','quadratische Flächen, Roll-up'],
+  ['logo-gestapelt-negativ','Gestapelt, negativ','w','Plakat, Bühne'],
+  ['logo-quer-gruen','Quer auf Logo-Grün','w','Banner, Aufkleber'],
+  ['logo-gestapelt-gruen','Gestapelt auf Logo-Grün','w','T-Shirts, Taschen'],
+  ['logo-quer-schwarz','Quer, schwarz','c','Einfarbdruck, Fax, Stempel'],
+  ['logo-quer-weiss','Quer, weiß (transparent)','d','auf Fotos und dunklen Flächen'],
+  ['logo-gestapelt-schwarz','Gestapelt, schwarz','c','Einfarbdruck'],
+  ['logo-gestapelt-weiss','Gestapelt, weiß (transparent)','d','auf dunklem Grund'],
+  ['logo-wortmarke-farbig','Nur Schriftzug','c','wenn das Signet schon daneben steht'],
+  ['logo-wortmarke-negativ','Nur Schriftzug, negativ','w','Fußzeilen, Abspann'],
+  ['signet-farbig','Signet','c','Stempel, kleine Flächen'],
+  ['signet-negativ','Signet, negativ','w','Buttons, Ecken'],
+  ['profilbild-dunkel','Profilbild dunkel','w','Instagram, Facebook (1024 px)'],
+  ['profilbild-gruen','Profilbild grün','w','alternative Profilfarbe'],
+  ['app-icon-dunkel','App-Icon','c','abgerundet, Homescreen'],
+  ['favicon','Favicon','c','Browser-Tab, 64 px'],
+];
+const el=[
+  ['sticker-save-the-date','Save the Date','c','Sticker, rund, gold'],
+  ['sticker-plus-1-level','+1 Level','c','Störer auf Plakaten und Posts'],
+  ['sticker-sprechblase','Sprechblase','c','„Bereit fürs nächste Level?"'],
+  ['badge-erfolg-praktikum','Erfolg: Praktikum','c','Story, Nachbericht'],
+  ['badge-erfolg-ausbildung','Erfolg: Ausbildung','c','Story, Nachbericht'],
+  ['level-treppe-hell','Level-Treppe hell','c','Schule bis Berufseinstieg'],
+  ['level-treppe-dunkel','Level-Treppe dunkel','w','Präsentation, Bühne'],
+  ['fortschrittsbalken-hell','Fortschrittsbalken hell','c','Countdown, Anmeldestand'],
+  ['fortschrittsbalken-dunkel','Fortschrittsbalken dunkel','w','Story, Countdown'],
+  ['chip-datum-dunkel','Datum-Chip dunkel','c','über Fotos, im Header'],
+  ['chip-datum-hell','Datum-Chip hell','c','auf weißem Grund'],
+  ['chips-wege','Wege nach der Schule','c','alle sechs Wege der Messe'],
+  ['handschrift-zukunft-gruen','Handschrift grün','c','Claim auf hell'],
+  ['handschrift-zukunft-hellgruen','Handschrift hellgrün','d','Claim auf dunkel'],
+  ['handschrift-save-the-date','Handschrift Save the Date','d','auf dunkel'],
+  ['handschrift-hashtag','#zusammenwedemark','c','Absender in Handschrift'],
+];
+const bg=[
+  ['muster-chevron-hell','Chevron-Muster hell','w','Hintergrund 1920 × 1080'],
+  ['muster-chevron-dunkel','Chevron-Muster dunkel','w','Hintergrund 1920 × 1080'],
+  ['muster-chevron-gruen','Chevron-Muster grün','w','Hintergrund 1920 × 1080'],
+  ['muster-chevron-hell-kachel','Musterkachel hell','w','nahtlos kachelbar, 120 px'],
+  ['muster-chevron-dunkel-kachel','Musterkachel dunkel','w','nahtlos kachelbar, 120 px'],
+  ['muster-chevron-gruen-kachel','Musterkachel grün','w','nahtlos kachelbar, 120 px'],
+  ['farbstreifen','Farbstreifen','c','wie unter den Fotos der Website'],
+  ['farbstreifen-stufen','Farbstreifen gestuft','c','Abschluss von Folien'],
+  ['treppen-ecke-gruen','Treppen-Ecke grün','c','rechte untere Ecke'],
+  ['treppen-ecke-bunt','Treppen-Ecke bunt','c','rechte untere Ecke'],
+];
+const tpl=[
+  ['vorlage-instagram-beitrag','Instagram-Beitrag','w','1080 × 1080'],
+  ['vorlage-instagram-story','Instagram-Story','w','1080 × 1920'],
+  ['vorlage-plakat','Plakat','w','Hochformat 1:√2 (DIN A)'],
+  ['vorlage-web-banner','Web-Banner','w','1200 × 630, Link-Vorschau'],
+];
+const cls={w:'',d:'d',p:'p',c:'chk'};
+const tile=(tall)=>([f,t,b,u])=>`<article class="tile"><div class="pv ${cls[b]}${tall?' tall':''}"><img loading="lazy" src="svg/${f}.svg" alt="${t}"></div><div class="meta"><h3>${t}</h3><p>${u}</p><div class="dl"><a href="svg/${f}.svg">SVG</a><a href="png/${f}.png">PNG</a></div></div></article>`;
+document.getElementById('g-logo').innerHTML=logo.map(tile(false)).join('');
+document.getElementById('g-el').innerHTML=el.map(tile(false)).join('');
+document.getElementById('g-bg').innerHTML=bg.map(tile(false)).join('');
+document.getElementById('g-tpl').innerHTML=tpl.map(tile(true)).join('');
+}
+</script>
