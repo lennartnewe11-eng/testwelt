@@ -140,6 +140,37 @@ function farbTabelle() {
 const bullet = t => new Paragraph({ numbering: { reference: 'b', level: 0 }, spacing: { after: 60 }, children: [new TextRun({ text: t, font: FONT, size: 21, color: DEEP })] });
 const br = () => new Paragraph({ children: [new PageBreak()] });
 
+const pixelA = [
+  ['pixel-logo-hell', 'Pixel-Logo hell', 'p', 'Game-Variante des Logos'],
+  ['pixel-logo-dunkel', 'Pixel-Logo dunkel', 'w', 'auf Waldgrün'],
+  ['pixel-signet', 'Pixel-Signet', 'p', 'Avatar, Stempel'],
+  ['pixel-signet-sticker', 'Pixel-Signet Sticker', 'p', 'mit weißer Stanzkante'],
+];
+const ICON_KEYS = [['herz', 'Leben'], ['stern', 'XP'], ['muenze', 'Münze'], ['pokal', 'Pokal'], ['schluessel', 'Schlüssel'], ['hammer', 'Handwerk'], ['laptop', 'Büro & IT'], ['doktorhut', 'Studium'], ['zahnrad', 'Technik'], ['helm', 'Bau'], ['truhe', 'Schatztruhe'], ['brief', 'Bewerbung'], ['lupe', 'Entdecken'], ['pfeil', 'Level up'], ['controller', 'Spielen'], ['handy', 'Social'], ['quest', 'Quest'], ['kochmuetze', 'Gastro'], ['trank', 'Energie'], ['pinsel', 'Kreativ'], ['waage', 'Verwaltung'], ['blatt', 'Grüne Berufe']];
+const pixelIcons = ICON_KEYS.map(([k, n]) => ['pixel-icon-' + k, n, 'd', 'Pixel-Icon']);
+const pixelB = [
+  ['pixel-hud', 'HUD-Leiste', 'w', 'Level, Leben, XP, Münzen'],
+  ['pixel-dialog-quest', 'Dialog: Neue Quest', 'w', 'Ankündigung'],
+  ['pixel-dialog-erfolg', 'Dialog: Erfolg', 'w', 'Nachbericht, Story'],
+  ['pixel-dialog-item', 'Dialog: Item gefunden', 'w', 'Schlüssel zur Zukunft'],
+  ['pixel-levelup-popup', 'LEVEL UP! Pop-up', 'd', 'Störer, Video-Einblender'],
+  ['pixel-weiterspielen', 'Weiterspielen?', 'w', 'Save the Date im Game-Look'],
+];
+const pixelC = [
+  ['pixel-button-start', 'Button: Drücke Start', 'w', 'Web, Story'], ['pixel-button-los', "Button: Los geht's", 'w', 'Web, Story'],
+  ['pixel-button-weiter', 'Button: Weiter', 'w', 'Präsentation'], ['pixel-button-anmelden', 'Button: Stand buchen', 'w', 'für Betriebe'],
+  ['pixel-sticker-xp', 'Sticker: +100 XP', 'w', 'Messe-Rallye'], ['pixel-sticker-bereit', 'Sticker: Bereit?', 'w', 'Ankündigung'],
+  ['pixel-sticker-bonus', 'Sticker: Bonus', 'w', 'Aktionen am Stand'], ['pixel-sticker-neu', 'Sticker: Neu!', 'w', 'neue Aussteller'],
+  ['pixel-figur-1-gruen', 'Figur 1', 'p', 'Spieler:in'], ['pixel-figur-2-tuerkis', 'Figur 2', 'p', 'Spieler:in'],
+  ['pixel-figur-3-gold', 'Figur 3', 'p', 'Spieler:in'], ['pixel-figur-4-beere', 'Figur 4', 'p', 'Spieler:in'],
+  ['pixel-figur-5-helm', 'Figur 5', 'p', 'mit Bauhelm'], ['pixel-cursor-hand', 'Cursor Hand', 'p', '„Hier klicken"'],
+  ['pixel-cursor-pfeil', 'Cursor Pfeil', 'p', 'Zeiger'], ['pixel-trenner-pfeile', 'Trenner', 'w', 'Pfeil-Linie'],
+];
+const pixelD = [
+  ['pixel-figuren-treppe', 'Figuren auf der Treppe', 'w', 'Level 1 bis 4'], ['pixel-fotorahmen', 'Fotorahmen', 'p', 'über Messefotos legen'],
+  ['pixel-verlauf-dither', 'Pixel-Verlauf', 'w', 'Boden für Szenen'], ['pixel-konfetti', 'Pixel-Konfetti', 'w', 'Hintergrund'],
+  ['pixel-vorlage-instagram', 'Instagram „Bereit?"', 'w', '1080 × 1080'], ['pixel-vorlage-story', 'Story „Neue Quest"', 'w', '1080 × 1920'],
+];
 const children = [
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1600, after: 600 }, children: [img('logo-gestapelt-farbig', 420, 400)] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [new TextRun({ text: 'Logo und Design-Elemente', font: FONT, size: 48, bold: true, color: DEEP })] }),
@@ -175,6 +206,17 @@ const children = [
   HAND('Flächen'), H1('Muster und Treppen-Ecken'), grid(flaechen, 2, 170),
   br(),
   HAND('Vorlagen'), H1('Social Media, Plakat und Web'), grid(vorlagen, 2, 330),
+  br(),
+  HAND('Pixel & Game'), H1('Pixel-Logo und Signet'),
+  P('Retro-Variante für Social Media und alles, was Jugendliche ansprechen soll. Tipp: Pixelgrafik beim Vergrößern in Pages als PDF einsetzen, dann bleibt jede Kante scharf.', { r: { size: 19, color: DARKG } }),
+  grid(pixelA, 2, 150),
+  H1('Pixel-Items'), grid(pixelIcons, 4, 64),
+  br(),
+  HAND('Pixel & Game'), H1('Spielfenster'), grid(pixelB, 2, 150),
+  br(),
+  H1('Buttons, Sticker und Figuren'), grid(pixelC, 4, 110),
+  br(),
+  H1('Szenen, Flächen und Vorlagen'), grid(pixelD, 2, 230),
 ];
 
 const doc = new Document({

@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Open+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Open+Sans:wght@400;600;800&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
 /* VOICE  occasion: Markenblatt einer Schülermesse, freundlich und klar wie zusammenwedemark.de
    IDEA   gedrucktes Markenblatt des Vereins: Logo-Bogen, Farbfelder, Elemente zum Ausschneiden
@@ -52,7 +52,12 @@ h3{font-size:18px;letter-spacing:-.01em}
 .tile{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
 .pv{display:flex;align-items:center;justify-content:center;padding:18px;min-height:190px;background:#fff}
 .pv.d{background:#122707}.pv.p{background:#eef6e2}.pv.chk{background:repeating-conic-gradient(#eef0ec 0 25%,#fff 0 50%) 0 0/18px 18px}
-.pv img{max-height:240px;max-width:100%;display:block}
+.pv img{max-height:240px;max-width:100%;display:block;image-rendering:pixelated}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin-top:24px}
+.icons a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:12px;background:#122707;color:#c8e8a3;text-decoration:none;font-size:13px;font-weight:600;text-align:center}
+.icons a:hover{outline:2px solid var(--logo)}
+.icons img{width:72px;height:72px;image-rendering:pixelated}
+.pixel h2{font-family:"Silkscreen","Open Sans",sans-serif;font-weight:400;letter-spacing:0}
 .pv.tall img{max-height:360px}
 .meta{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
 .meta p{margin:0;font-size:14px;color:var(--muted)}
@@ -78,7 +83,7 @@ footer{font-size:14px;color:var(--muted)}
       <dl class="facts">
         <dt>Messe</dt><dd>Do, 4. März 2027</dd>
         <dt>Ort</dt><dd>Schulzentrum Mellendorf, CampusW</dd>
-        <dt>Dateien</dt><dd>48 Motive, je als SVG und PNG</dd>
+        <dt>Dateien</dt><dd>105 Motive, je als SVG, PNG und PDF</dd>
       </dl>
     </div>
   </div>
@@ -137,6 +142,21 @@ footer{font-size:14px;color:var(--muted)}
   <p class="hand">Vorlagen</p>
   <h2>Social Media, Web und Plakat</h2>
   <div class="gal" id="g-tpl"></div>
+</div></section>
+
+<section class="band alt pixel"><div class="wrap">
+  <p class="hand">Pixel &amp; Game</p>
+  <h2>Level-Erweiterung im Retro-Look</h2>
+  <p class="lead">Für Social Media, Schulflure und alles, was Jugendliche ansprechen soll: echte Pixelgrafik in den Vereinsfarben, mit eigener Pixelschrift samt Umlauten. Klick auf ein Icon öffnet die SVG-Datei.</p>
+  <div class="gal wide" id="g-px1"></div>
+  <h3 class="subh">22 Items für Berufe, Belohnungen und Spielwelt</h3>
+  <div class="icons" id="g-ic"></div>
+</div></section>
+
+<section class="band pixel"><div class="wrap">
+  <p class="hand">Pixel &amp; Game</p>
+  <h2>Spielfenster, Figuren und Sticker</h2>
+  <div class="gal" id="g-px2"></div>
 </div></section>
 
 <section class="band alt"><div class="wrap">
@@ -244,5 +264,47 @@ document.getElementById('g-logo').innerHTML=logo.map(tile(false)).join('');
 document.getElementById('g-el').innerHTML=el.map(tile(false)).join('');
 document.getElementById('g-bg').innerHTML=bg.map(tile(false)).join('');
 document.getElementById('g-tpl').innerHTML=tpl.map(tile(true)).join('');
+const px1=[
+  ['pixel-logo-hell','Pixel-Logo hell','c','Game-Variante des Logos'],
+  ['pixel-logo-dunkel','Pixel-Logo dunkel','w','auf Waldgrün'],
+  ['pixel-vorlage-instagram','Instagram „Bereit?"','w','1080 × 1080'],
+  ['pixel-vorlage-story','Instagram-Story „Neue Quest"','w','1080 × 1920'],
+];
+const ic=[['herz','Leben'],['stern','XP'],['muenze','Münze'],['pokal','Pokal'],['schluessel','Schlüssel'],['hammer','Handwerk'],['laptop','Büro & IT'],['doktorhut','Studium'],['zahnrad','Technik'],['helm','Bau'],['truhe','Schatztruhe'],['brief','Bewerbung'],['lupe','Entdecken'],['pfeil','Level up'],['controller','Spielen'],['handy','Social'],['quest','Quest'],['kochmuetze','Gastro'],['trank','Energie'],['pinsel','Kreativ'],['waage','Verwaltung'],['blatt','Grüne Berufe']];
+const px2=[
+  ['pixel-signet','Pixel-Signet','c','Avatar, Stempel'],
+  ['pixel-signet-sticker','Pixel-Signet Sticker','c','mit weißer Stanzkante'],
+  ['pixel-icons-uebersicht','Item-Übersicht','w','alle Icons auf einer Tafel'],
+  ['pixel-hud','HUD-Leiste','c','Level, Leben, XP, Münzen'],
+  ['pixel-dialog-quest','Dialog: Neue Quest','c','Ankündigung'],
+  ['pixel-dialog-erfolg','Dialog: Erfolg','c','Nachbericht, Story'],
+  ['pixel-dialog-item','Dialog: Item gefunden','c','Schlüssel zur Zukunft'],
+  ['pixel-levelup-popup','LEVEL UP! Pop-up','d','Störer, Video-Einblender'],
+  ['pixel-weiterspielen','Weiterspielen?','w','Save the Date im Game-Look'],
+  ['pixel-button-start','Button: Drücke Start','c','Web, Story-Sticker'],
+  ['pixel-button-los',"Button: Los geht's",'c','Web, Story-Sticker'],
+  ['pixel-button-weiter','Button: Weiter','c','Präsentation'],
+  ['pixel-button-anmelden','Button: Stand buchen','c','für Betriebe'],
+  ['pixel-sticker-xp','Sticker: +100 XP','c','Messe-Rallye'],
+  ['pixel-sticker-bereit','Sticker: Bereit?','c','Ankündigung'],
+  ['pixel-sticker-bonus','Sticker: Bonus','c','Aktionen am Stand'],
+  ['pixel-sticker-neu','Sticker: Neu!','c','neue Aussteller'],
+  ['pixel-figuren-treppe','Figuren auf der Treppe','c','Level 1 bis 4'],
+  ['pixel-figur-1-gruen','Figur 1','c','Spieler:in, grün'],
+  ['pixel-figur-2-tuerkis','Figur 2','c','Spieler:in, türkis'],
+  ['pixel-figur-3-gold','Figur 3','c','Spieler:in, gold'],
+  ['pixel-figur-4-beere','Figur 4','c','Spieler:in, beere'],
+  ['pixel-figur-5-helm','Figur 5','c','mit Bauhelm'],
+  ['pixel-cursor-pfeil','Cursor Pfeil','c','Zeiger in Grafiken'],
+  ['pixel-cursor-hand','Cursor Hand','c','„Hier klicken"'],
+  ['pixel-fotorahmen','Fotorahmen','c','über Messefotos legen'],
+  ['pixel-verlauf-dither','Pixel-Verlauf','w','Boden für Szenen, Banner'],
+  ['pixel-konfetti','Pixel-Konfetti','w','Hintergrund 1920 × 1080'],
+  ['pixel-konfetti-kachel','Konfetti-Kachel','w','nahtlos kachelbar'],
+  ['pixel-trenner-pfeile','Trenner','c','Pfeil-Linie'],
+];
+document.getElementById('g-px1').innerHTML=px1.map(tile(false)).join('');
+document.getElementById('g-px2').innerHTML=px2.map(tile(false)).join('');
+document.getElementById('g-ic').innerHTML=ic.map(([k,n])=>`<a href="svg/pixel-icon-${k}.svg"><img src="svg/pixel-icon-${k}.svg" alt="">${n}</a>`).join('');
 }
 </script>

@@ -2,6 +2,6 @@
   "name": "levelup-design-build",
   "private": true,
   "description": "Erzeugt Logo und Design-Elemente für LEVELup! als SVG/PNG",
-  "scripts": { "build": "node build.js && node render.js" },
+  "scripts": { "build": "node build.js && node pixel.js && node render.js && node pdf.js && node pages.js" },
   "dependencies": { "@fontsource/caveat": "5.1.0", "@fontsource/open-sans": "5.1.0", "opentype.js": "1.3.4" }
 }
