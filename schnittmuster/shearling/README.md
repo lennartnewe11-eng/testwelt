@@ -7,7 +7,7 @@ Schnitt nach Referenzbild (weite, kastige Fliegerjacke aus Lammfell) auf Basis d
 |---|---|
 | `shearling_A4.pdf` | Seite 1 Übersicht + Kontrollmaße, danach 33 A4-Seiten zum Zusammenkleben |
 | `shearling_A0.pdf` | eine große Seite 1:1 (194 × 76 cm) für Copyshop / Plotter |
-| `shearling_A1.pdf`, `shearling_A2.pdf` | Großformat-Kacheln für den Copyshop: A1 = 4 Bögen, A2 = 8 Bögen |
+| `shearling_A1.pdf`, `shearling_A2.pdf` | Großformat, **jedes Teil am Stück**: A1 4 Bögen, nichts kleben. A2 10 Bögen; Rücken, Vorderteil, Ober- und Hinterärmel sind zu groß für A2 und werden aus je 2 Bögen geklebt |
 | `shearling_1zu1.svg` | dasselbe als SVG 1:1 |
 | `masse.json` | Körpermaße, Konstruktionswerte, Kontrollmaße |
 | `shearling.py` | Konstruktion; nach Maßänderung `python3 shearling.py` neu ausführen |

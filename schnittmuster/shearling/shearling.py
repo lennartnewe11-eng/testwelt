@@ -378,9 +378,9 @@ def main():
                          zugaben="NZ 1 cm, Säume 4 cm (nach außen umschlagen).",
                          kurz="Shearling-Fliegerjacke L")
     for papier in ("A1", "A2"):
-        nb, bx, by, lage = g.pdf_bogen(el, W, H, basis + f"_{papier}.pdf", papier, titel,
-                                       kopf="Shearling-Fliegerjacke", kurz="Shearling-Fliegerjacke L")
-        print(f"{papier}: {nb} Bögen ({lage}, Raster {bx}×{by})")
+        nb, nges, gross = g.pdf_bogen_teile(spalten, basis + f"_{papier}.pdf", papier, titel,
+                                            kopf="Shearling-Fliegerjacke", kurz="Shearling-Fliegerjacke L")
+        print(f"{papier}: {nges} Bögen, davon {nb} ohne Kleben" + (f"; gekachelt: {', '.join(gross)}" if gross else ""))
     with open(os.path.join(HERE, "masse.json"), "w", encoding="utf-8") as f:
         json.dump(dict(koerper={k: {"wert": w, "quelle": q} for k, (w, q) in KOERPER.items()},
                        felldicke=FELL, konstruktion=S, kontrollmasse=kontrolle), f, ensure_ascii=False, indent=2)

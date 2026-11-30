@@ -17,7 +17,7 @@ endobj
 endobj
 4 0 obj
 <<
-/Contents 8 0 R /MediaBox [ 0 0 4066.8072908573345 2280.566943500107 ] /Parent 7 0 R /Resources <<
+/Contents 8 0 R /MediaBox [ 0 0 4066.807 2280.567 ] /Parent 7 0 R /Resources <<
 /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >> /Rotate 0 /Trans <<
 
@@ -32,7 +32,7 @@ endobj
 endobj
 6 0 obj
 <<
-/Author (anonymous) /CreationDate (D:20261130200742+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261130200742+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+/Author (anonymous) /CreationDate (D:20261130201535+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261130201535+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
   /Subject (unspecified) /Title (Grundschnitt Jacke 1:1 \205 \304rmel einteilig \(ohne hintere \304rmelnaht\)) /Trapped /False
 >>
 endobj
@@ -55,14 +55,14 @@ xref
 0000000102 00000 n 
 0000000209 00000 n 
 0000000321 00000 n 
-0000000543 00000 n 
-0000000611 00000 n 
-0000000940 00000 n 
-0000000999 00000 n 
+0000000524 00000 n 
+0000000592 00000 n 
+0000000921 00000 n 
+0000000980 00000 n 
 trailer
 <<
 /ID 
-[<8a63afb3bea55226fad85c77941ed001><8a63afb3bea55226fad85c77941ed001>]
+[<91046320fa7bfd02a370b5ba16804f53><91046320fa7bfd02a370b5ba16804f53>]
 % ReportLab generated PDF document -- digest (opensource)
 
 /Info 6 0 R
@@ -70,5 +70,5 @@ trailer
 /Size 9
 >>
 startxref
-37573
+37554
 %%EOF

@@ -13,7 +13,7 @@ Weitere Details (Bund, Manschetten) folgen im nächsten Schritt.
 |---|---|
 | `grundschnitt_<variante>_A4.pdf` | Seite 1 Übersicht + Kontrollmaße, danach A4-Seiten zum Zusammenkleben (27 bzw. 24) |
 | `grundschnitt_<variante>_A0.pdf` | eine große Seite 1:1 für Copyshop / Plotter |
-| `grundschnitt_<variante>_A1.pdf`, `_A2.pdf` | Großformat-Kacheln für den Copyshop: A1 = 3 Bögen (dreiteilig und einteilig), A2 = 6 Bögen; mit Rahmen und Passmarken zum Aneinanderkleben |
+| `grundschnitt_<variante>_A1.pdf`, `_A2.pdf` | Großformat für den Copyshop, **jedes Teil am Stück** auf einem Bogen (gedreht oder schräg gelegt). A1: 3 Bögen, nichts kleben. A2: dreiteilig 8 Bögen, nur Rücken und Oberärmel (zu lang für A2) aus je 2 Bögen kleben; einteilig 6 Bögen, Rücken und Ärmel kleben |
 | `grundschnitt_<variante>_1zu1.svg` | dasselbe als SVG 1:1 |
 | `masse_<variante>.json` | alle verwendeten Maße und Kontrollmaße |
 | `grundschnitt.py` | Konstruktion; nach Maßänderung `python3 grundschnitt.py` neu ausführen |

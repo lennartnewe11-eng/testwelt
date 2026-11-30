@@ -1134,6 +1134,214 @@ def bauen(variante="dreiteilig"):
 
 
 # ---------------------------------------------------------------- Layout
+def teil_elemente(T, quer=False):
+    """Grafikelemente eines Teils, Schnittkante links oben bei (0, 0); quer = 90° im Uhrzeigersinn gedreht."""
+    dreh = (lambda a: np.stack([-a[..., 1], a[..., 0]], axis=-1)) if quer else (lambda a: a)
+    cut = dreh(T.schnitt())
+    mn, mx = cut.min(axis=0), cut.max(axis=0)
+    off = -mn
+    el = [("schnitt", cut + off), ("naht", dreh(T.naht()) + off)]
+    for e in T.innen:
+        if e[0] == "text":
+            rot = e[5] + (90 if quer else 0)
+            if rot > 90:
+                rot -= 180
+            el.append(("text", dreh(e[1]) + off) + e[2:5] + (rot,) + e[6:])
+        else:
+            el.append((e[0], dreh(e[1]) + off))
+    return el, float(mx[0] - mn[0]), float(mx[1] - mn[1])
+
+
+def umriss(el):
+    """Umgebendes Rechteck aller Elemente einschließlich geschätzter Textflächen."""
+    pkt = []
+    for e in el:
+        if e[0] == "text":
+            _, p, txt, g, anker, rot, _ = e
+            a = math.radians(rot)
+            d, u = np.array([math.cos(a), math.sin(a)]), np.array([math.sin(a), -math.cos(a)])
+            L = len(txt) * g * 0.55
+            a0 = {"start": 0.0, "middle": -L / 2, "end": -L}[anker]
+            for t in (a0, a0 + L):
+                for v in (-0.25 * g, g):
+                    pkt.append(np.asarray(p) + t * d + v * u)
+        else:
+            pkt.extend(np.asarray(e[1], float).reshape(-1, 2))
+    pkt = np.array(pkt)
+    return pkt.min(axis=0), pkt.max(axis=0)
+
+
+def quadrat_elemente():
+    q = np.array([(0, 0), (10, 0), (10, 10), (0, 10), (0, 0)], float)
+    return [("quadrat", q),
+            ("text", np.array([5, 5.3]), "10 × 10 cm", 1.0, "middle", 0, "bold"),
+            ("text", np.array([5, 11.5]), "nach dem Druck nachmessen!", 0.6, "middle", 0, "normal")], 10.0, 12.0
+
+
+def verschieben(el, off):
+    off = np.asarray(off, float)
+    return [(e[0], e[1] + off) + tuple(e[2:]) for e in el]
+
+
+def drehen90(el, h):
+    """Elemente (Teil mit Höhe h, links oben bei 0) um 90° im Uhrzeigersinn drehen, wieder bei 0 beginnend."""
+    out = []
+    for e in el:
+        p = np.asarray(e[1], float)
+        q = np.stack([h - p[..., 1], p[..., 0]], axis=-1)
+        if e[0] == "text":
+            rot = e[5] + 90
+            if rot > 90:
+                rot -= 180
+            out.append(("text", q) + e[2:5] + (rot,) + e[6:])
+        else:
+            out.append((e[0], q))
+    return out
+
+
+def drehen_winkel(el, grad):
+    """Elemente um beliebigen Winkel drehen (im Uhrzeigersinn auf dem Blatt) und wieder links oben bei 0 beginnen."""
+    a = math.radians(grad)
+    c_, s_ = math.cos(a), math.sin(a)
+    rot = lambda p: np.stack([p[..., 0] * c_ - p[..., 1] * s_, p[..., 0] * s_ + p[..., 1] * c_], axis=-1)
+    out = []
+    for e in el:
+        q = rot(np.asarray(e[1], float))
+        if e[0] == "text":
+            r = e[5] + grad
+            while r > 90:
+                r -= 180
+            while r <= -90:
+                r += 180
+            out.append(("text", q) + e[2:5] + (r,) + e[6:])
+        else:
+            out.append((e[0], q))
+    return auf_null(out)
+
+
+def auf_null(el):
+    """Elemente so verschieben, dass ihr Umriss (mit Texten) links oben bei 0 beginnt; liefert (el, w, h)."""
+    mn, mx = umriss(el)
+    return verschieben(el, -mn), float(mx[0] - mn[0]), float(mx[1] - mn[1])
+
+
+class MaxRects:
+    """Rechteckpacker (Best Short Side Fit), Teile dürfen um 90° gedreht werden."""
+
+    def __init__(self, W, H):
+        self.frei = [(0.0, 0.0, W, H)]
+
+    def einfuegen(self, w, h):
+        best = None
+        for fx, fy, fw, fh in self.frei:
+            for rw, rh, gedreht in ((w, h, False), (h, w, True)):
+                if rw <= fw + 1e-9 and rh <= fh + 1e-9:
+                    k = (min(fw - rw, fh - rh), max(fw - rw, fh - rh))
+                    if best is None or k < best[0]:
+                        best = (k, fx, fy, rw, rh, gedreht)
+        if best is None:
+            return None
+        _, x, y, w, h, gedreht = best
+        neu = []
+        for fx, fy, fw, fh in self.frei:
+            if x >= fx + fw or x + w <= fx or y >= fy + fh or y + h <= fy:
+                neu.append((fx, fy, fw, fh))
+                continue
+            if x > fx:
+                neu.append((fx, fy, x - fx, fh))
+            if x + w < fx + fw:
+                neu.append((x + w, fy, fx + fw - x - w, fh))
+            if y > fy:
+                neu.append((fx, fy, fw, y - fy))
+            if y + h < fy + fh:
+                neu.append((fx, y + h, fw, fy + fh - y - h))
+        self.frei = [a for a in neu if not any(
+            a != b and a[0] >= b[0] and a[1] >= b[1] and a[0] + a[2] <= b[0] + b[2] and a[1] + a[3] <= b[1] + b[3]
+            for b in neu)]
+        return x, y, gedreht
+
+
+def pdf_bogen_teile(spalten, pfad, papier, titel, kopf="Grundschnitt Jacke", kurz="Grundschnitt Jacke L",
+                    rand=0.6, abstand=1.0, kopfraum=1.0):
+    """Großformat für den Copyshop, möglichst ohne Kleben: jedes Teil liegt ganz auf einem Bogen
+    (bei Bedarf um 90° gedreht). Nur Teile, die auch gedreht nicht auf einen Bogen passen, werden gekachelt."""
+    from reportlab.lib.units import cm
+    from reportlab.pdfgen import canvas
+    PW, PH = PAPIER[papier]
+    TW, TH = PW - 2 * rand, PH - 2 * rand - kopfraum  # oben Kopfzeile, unten Hinweis
+    teile = []
+    for spalte in spalten:
+        for T in spalte:
+            if T == "quadrat":
+                el, w, h = quadrat_elemente()
+                teile.append(("Kontrollquadrat", el, w, h))
+            else:
+                T = T[0] if isinstance(T, tuple) else T
+                el, w, h = auf_null(teil_elemente(T)[0])
+                teile.append((T.name, el, w, h))
+    passt = lambda w, h: (w + abstand <= TW and h + abstand <= TH) or (h + abstand <= TW and w + abstand <= TH)
+    # Teile, die gerade nicht passen: schräg legen, wenn das reicht (auf Papier ist der Winkel egal)
+    for k, (name, el, w, h) in enumerate(teile):
+        if passt(w, h):
+            continue
+        best = None
+        for grad in np.arange(0.5, 180, 0.5):
+            el2, ww, hh = drehen_winkel(el, grad)
+            if passt(ww, hh) and (best is None or ww * hh < best[0]):
+                best = (ww * hh, el2, ww, hh)
+        if best:
+            teile[k] = (name, best[1], best[2], best[3])
+    klein = sorted([t for t in teile if passt(t[2], t[3])], key=lambda t: -t[2] * t[3])
+    gross = [t for t in teile if not passt(t[2], t[3])]
+    boegen = []  # je Bogen: (Packer, [(name, el, x, y, gedreht, h)])
+    for name, el, w, h in klein:
+        for pk, inhalt in boegen:
+            pos = pk.einfuegen(w + abstand, h + abstand)
+            if pos:
+                inhalt.append((name, el, pos[0], pos[1], pos[2], h))
+                break
+        else:
+            pk = MaxRects(TW, TH)
+            pos = pk.einfuegen(w + abstand, h + abstand)
+            boegen.append((pk, [(name, el, pos[0], pos[1], pos[2], h)]))
+    c = canvas.Canvas(pfad, pagesize=(PW * cm, PH * cm))
+    c.setTitle(f"{kopf} – {titel} – {papier}")
+    n_ges = len(boegen) + sum(len(belegte_kacheln(el, math.ceil(w / TW), math.ceil(h / TH), TW, TH)[1])
+                              for _, el, w, h in gross)
+    hinweis = f"{kopf} · {titel} · {papier} · mit 100 % drucken, Kontrollquadrat 10 × 10 cm nachmessen"
+    y0 = rand + 0.6  # Oberkante Nutzfläche (von oben gemessen)
+    for nr, (_, inhalt) in enumerate(boegen, start=1):
+        el = []
+        for name, e, x, y, gedreht, h in inhalt:
+            e2 = drehen90(e, h) if gedreht else e
+            el += verschieben(e2, (rand + x + abstand / 2, y0 + y + abstand / 2))
+        pdf_zeichnen(c, el, PH)
+        c.setFillColorRGB(0.3, 0.3, 0.3)
+        c.setFont("Helvetica-Bold", 11)
+        c.drawString(rand * cm, (PH - rand - 0.35) * cm, f"Bogen {nr}/{n_ges}")
+        c.setFont("Helvetica", 8)
+        c.drawRightString((PW - rand) * cm, (PH - rand - 0.35) * cm, "Teile: " + ", ".join(t[0] for t in inhalt))
+        c.drawString(rand * cm, rand * cm, hinweis + " · alle Teile vollständig, nichts kleben")
+        c.showPage()
+    nr = len(boegen)
+    for name, el, w, h in gross:
+        # Ausrichtung mit den wenigsten Kacheln wählen
+        opts = []
+        for gedreht in (False, True):
+            ww, hh = (h, w) if gedreht else (w, h)
+            nx, ny = math.ceil(ww / TW), math.ceil(hh / TH)
+            e2 = drehen90(el, h) if gedreht else el
+            opts.append((len(belegte_kacheln(e2, nx, ny, TW, TH)[1]), e2, ww, hh, nx, ny))
+        _, e2, ww, hh, nx, ny = min(opts, key=lambda o: o[0])
+        _, kacheln = belegte_kacheln(e2, nx, ny, TW, TH)
+        kacheln_drucken(c, e2, hh, kacheln, PW, PH, rand, TW, TH,
+                        f"{kurz} · {name} (zu groß für {papier}): diese {len(kacheln)} Bögen zusammenkleben",
+                        hinweis=hinweis + " · Rand links/oben abschneiden, auf den Rahmen des Nachbarbogens kleben")
+        nr += len(kacheln)
+    c.save()
+    return len(boegen), nr, [g_[0] for g_ in gross]
+
+
 def layout(spalten):
     """Spalten nebeneinander, Teile einer Spalte untereinander; "quadrat" = Kontrollquadrat."""
     gap = 2.8
@@ -1155,24 +1363,10 @@ def layout(spalten):
             quer = isinstance(T, tuple)
             if quer:
                 T = T[0]
-            # quer: 90° im Uhrzeigersinn drehen (x, y) -> (-y, x)
-            dreh = (lambda a: np.stack([-a[..., 1], a[..., 0]], axis=-1)) if quer else (lambda a: a)
-            cut = dreh(T.schnitt())
-            minx, miny = cut.min(axis=0)
-            maxx, maxy = cut.max(axis=0)
-            off = np.array([x - minx, y - miny])
-            elemente.append(("schnitt", cut + off))
-            elemente.append(("naht", dreh(T.naht()) + off))
-            for e in T.innen:
-                if e[0] == "text":
-                    rot = e[5] + (90 if quer else 0)
-                    if rot > 90:
-                        rot -= 180
-                    elemente.append(("text", dreh(e[1]) + off) + e[2:5] + (rot,) + e[6:])
-                else:
-                    elemente.append((e[0], dreh(e[1]) + off))
-            y += (maxy - miny) + gap
-            breite = max(breite, maxx - minx)
+            el, w, h = teil_elemente(T, quer)
+            elemente += verschieben(el, (x, y))
+            y += h + gap
+            breite = max(breite, w)
         unten = max(unten, y - gap)
         x += breite + gap
     W = x - gap + 1.0
@@ -1314,27 +1508,6 @@ def kacheln_drucken(c, elemente, H, kacheln, PW, PH, RAND, TW, TH, kurz, hinweis
 PAPIER = {"A1": (59.4, 84.1), "A2": (42.0, 59.4), "A3": (29.7, 42.0)}
 
 
-def pdf_bogen(elemente, W, H, pfad, papier, titel, kopf="Grundschnitt Jacke", kurz="Grundschnitt Jacke L", rand=0.8):
-    """Großformat-Kacheln (A1/A2/A3) für den Copyshop; Hoch- oder Querformat, je nachdem was weniger Bögen braucht."""
-    from reportlab.lib.units import cm
-    from reportlab.pdfgen import canvas
-    best = None
-    for PW, PH in (PAPIER[papier], PAPIER[papier][::-1]):
-        TW, TH = PW - 2 * rand, PH - 2 * rand
-        nx, ny = math.ceil(W / TW), math.ceil(H / TH)
-        _, kacheln = belegte_kacheln(elemente, nx, ny, TW, TH)
-        if best is None or len(kacheln) < len(best[-1]):
-            best = (PW, PH, TW, TH, nx, ny, kacheln)
-    PW, PH, TW, TH, nx, ny, kacheln = best
-    c = canvas.Canvas(pfad, pagesize=(PW * cm, PH * cm))
-    c.setTitle(f"{kopf} – {titel} – {papier}")
-    hinweis = (f"{kopf} · {titel} · {papier} · mit 100 % drucken, Kontrollquadrat 10 × 10 cm nachmessen · "
-               "Rand links/oben abschneiden und auf den Rahmen des Nachbarbogens kleben")
-    kacheln_drucken(c, elemente, H, kacheln, PW, PH, rand, TW, TH, kurz, hinweis=hinweis)
-    c.save()
-    return len(kacheln), nx, ny, "quer" if PW > PH else "hoch"
-
-
 def pdf_a4(elemente, W, H, pfad, kontrolle, titel, kopf="Grundschnitt Jacke · Gr. L · slim",
            zugaben="Nahtzugabe 1,5 cm, Saumzugabe 3 cm enthalten.", kurz="Grundschnitt Jacke L"):
     from reportlab.lib.units import cm
@@ -1416,8 +1589,8 @@ def main():
         pdf_gross(elemente, W, H, basis + "_A0.pdf", titel)
         n, nx, ny = pdf_a4(elemente, W, H, basis + "_A4.pdf", kontrolle, titel)
         for papier in ("A1", "A2"):
-            nb, bx, by, lage = pdf_bogen(elemente, W, H, basis + f"_{papier}.pdf", papier, titel)
-            print(f"  {papier}: {nb} Bögen ({lage}, Raster {bx}×{by})")
+            nb, nges, gross = pdf_bogen_teile(teile, basis + f"_{papier}.pdf", papier, titel)
+            print(f"  {papier}: {nges} Bögen, davon {nb} ohne Kleben" + (f"; gekachelt: {', '.join(gross)}" if gross else ""))
         with open(os.path.join(HERE, f"masse_{v}.json"), "w", encoding="utf-8") as f:
             json.dump(dict(variante=titel,
                            koerper={k: {"wert": w, "quelle": q} for k, (w, q) in KOERPER.items()},
