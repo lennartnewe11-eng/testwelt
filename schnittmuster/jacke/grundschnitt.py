@@ -1261,14 +1261,8 @@ class MaxRects:
         return x, y, gedreht
 
 
-def pdf_bogen_teile(spalten, pfad, papier, titel, kopf="Grundschnitt Jacke", kurz="Grundschnitt Jacke L",
-                    rand=0.6, abstand=1.0, kopfraum=1.0):
-    """Großformat für den Copyshop, möglichst ohne Kleben: jedes Teil liegt ganz auf einem Bogen
-    (bei Bedarf um 90° gedreht). Nur Teile, die auch gedreht nicht auf einen Bogen passen, werden gekachelt."""
-    from reportlab.lib.units import cm
-    from reportlab.pdfgen import canvas
-    PW, PH = PAPIER[papier]
-    TW, TH = PW - 2 * rand, PH - 2 * rand - kopfraum  # oben Kopfzeile, unten Hinweis
+def teile_sammeln(spalten):
+    """Alle Teile (und das Kontrollquadrat) als (Name, Elemente, Breite, Höhe), links oben bei 0."""
     teile = []
     for spalte in spalten:
         for T in spalte:
@@ -1279,8 +1273,13 @@ def pdf_bogen_teile(spalten, pfad, papier, titel, kopf="Grundschnitt Jacke", kur
                 T = T[0] if isinstance(T, tuple) else T
                 el, w, h = auf_null(teil_elemente(T)[0])
                 teile.append((T.name, el, w, h))
+    return teile
+
+
+def aufteilen(teile, TW, TH, abstand):
+    """Teile, die (gerade, 90° oder schräg gelegt) auf ein Blatt TW × TH passen, und die übrigen."""
     passt = lambda w, h: (w + abstand <= TW and h + abstand <= TH) or (h + abstand <= TW and w + abstand <= TH)
-    # Teile, die gerade nicht passen: schräg legen, wenn das reicht (auf Papier ist der Winkel egal)
+    teile = list(teile)
     for k, (name, el, w, h) in enumerate(teile):
         if passt(w, h):
             continue
@@ -1293,7 +1292,12 @@ def pdf_bogen_teile(spalten, pfad, papier, titel, kopf="Grundschnitt Jacke", kur
             teile[k] = (name, best[1], best[2], best[3])
     klein = sorted([t for t in teile if passt(t[2], t[3])], key=lambda t: -t[2] * t[3])
     gross = [t for t in teile if not passt(t[2], t[3])]
-    boegen = []  # je Bogen: (Packer, [(name, el, x, y, gedreht, h)])
+    return klein, gross
+
+
+def packen(klein, TW, TH, abstand):
+    """Kleine Teile auf möglichst wenige Blätter packen; je Blatt [(Name, Elemente, x, y, gedreht, h)]."""
+    boegen = []
     for name, el, w, h in klein:
         for pk, inhalt in boegen:
             pos = pk.einfuegen(w + abstand, h + abstand)
@@ -1304,6 +1308,19 @@ def pdf_bogen_teile(spalten, pfad, papier, titel, kopf="Grundschnitt Jacke", kur
             pk = MaxRects(TW, TH)
             pos = pk.einfuegen(w + abstand, h + abstand)
             boegen.append((pk, [(name, el, pos[0], pos[1], pos[2], h)]))
+    return boegen
+
+
+def pdf_bogen_teile(spalten, pfad, papier, titel, kopf="Grundschnitt Jacke", kurz="Grundschnitt Jacke L",
+                    rand=0.6, abstand=1.0, kopfraum=1.0):
+    """Großformat für den Copyshop, möglichst ohne Kleben: jedes Teil liegt ganz auf einem Bogen
+    (bei Bedarf um 90° gedreht). Nur Teile, die auch gedreht nicht auf einen Bogen passen, werden gekachelt."""
+    from reportlab.lib.units import cm
+    from reportlab.pdfgen import canvas
+    PW, PH = PAPIER[papier]
+    TW, TH = PW - 2 * rand, PH - 2 * rand - kopfraum  # oben Kopfzeile, unten Hinweis
+    klein, gross = aufteilen(teile_sammeln(spalten), TW, TH, abstand)
+    boegen = packen(klein, TW, TH, abstand)
     c = canvas.Canvas(pfad, pagesize=(PW * cm, PH * cm))
     c.setTitle(f"{kopf} – {titel} – {papier}")
     n_ges = len(boegen) + sum(len(belegte_kacheln(el, math.ceil(w / TW), math.ceil(h / TH), TW, TH)[1])
@@ -1508,76 +1525,220 @@ def kacheln_drucken(c, elemente, H, kacheln, PW, PH, RAND, TW, TH, kurz, hinweis
 PAPIER = {"A1": (59.4, 84.1), "A2": (42.0, 59.4), "A3": (29.7, 42.0)}
 
 
-def pdf_a4(elemente, W, H, pfad, kontrolle, titel, kopf="Grundschnitt Jacke · Gr. L · slim",
-           zugaben="Nahtzugabe 1,5 cm, Saumzugabe 3 cm enthalten.", kurz="Grundschnitt Jacke L"):
+def kachelplan(el, FW, FH):
+    """Beste Lage eines großen Teils für die Kacheln FW × FH: wenigste Blätter, dann wenigste Klebekanten.
+    Probiert Winkel und Verschiebungen im Raster; liefert (Elemente im Raster, Kacheln, Spalten, Reihen)."""
+    from shapely.geometry import Polygon, box
+    best = None
+    for grad in list(range(0, 180, 3)):
+        e2, w, h = drehen_winkel(el, grad) if grad else auf_null(el)
+        nx, ny = math.ceil(w / FW), math.ceil(h / FH)
+        cut = Polygon(next(e[1] for e in e2 if e[0] == "schnitt")).buffer(0)
+        texte = [np.asarray(e[1]) for e in e2 if e[0] == "text"]
+        for fx in (0.0, 0.5, 1.0):
+            for fy in (0.0, 0.5, 1.0):
+                ox, oy = fx * (nx * FW - w), fy * (ny * FH - h)
+                from shapely import affinity
+                P = affinity.translate(cut, ox, oy)
+                kach = []
+                for i in range(nx):
+                    for j in range(ny):
+                        r = box(i * FW, j * FH, (i + 1) * FW, (j + 1) * FH)
+                        belegt = P.intersection(r).area > 0.05 or any(
+                            i * FW <= t[0] + ox < (i + 1) * FW and j * FH <= t[1] + oy < (j + 1) * FH for t in texte)
+                        if belegt:
+                            kach.append((i, j))
+                ks = set(kach)
+                naehte = sum((i + 1, j) in ks for i, j in kach) + sum((i, j + 1) in ks for i, j in kach)
+                k = (len(kach), naehte, nx * ny)
+                if best is None or k < best[0]:
+                    best = (k, verschieben(e2, (ox, oy)), kach, nx, ny)
+    return best[1], best[2], best[3], best[4]
+
+
+def pdf_a4_kleben(spalten, pfad, kontrolle, titel, kopf="Grundschnitt Jacke · Gr. L · slim",
+                  zugaben="Nahtzugabe 1,5 cm, Saumzugabe 3 cm enthalten.", kurz="Grundschnitt Jacke L",
+                  rand=0.5, kopfraum=0.7, fussraum=0.4, kleber=1.5, abstand=1.0):
+    """A4 zum Zusammenkleben mit möglichst wenig Kleben: kleine Teile ganz auf ein Blatt, große Teile
+    einzeln in ihrer günstigsten Lage gekachelt. Jede Kachel hat rechts und unten eine graue Klebefläche,
+    auf der der Schnitt weiterläuft; das Nachbarblatt wird am Rahmen abgeschnitten und daraufgeklebt."""
     from reportlab.lib.units import cm
     from reportlab.pdfgen import canvas
     PW, PH = 21.0, 29.7
-    RAND = 1.2
-    TW, TH = PW - 2 * RAND, PH - 2 * RAND
-    nx, ny = math.ceil(W / TW), math.ceil(H / TH)
-    belegt, kacheln = belegte_kacheln(elemente, nx, ny, TW, TH)
+    SW, SH = PW - 2 * rand, PH - 2 * rand - kopfraum - fussraum  # Nutzfläche Einzelblatt
+    FW, FH = SW - kleber, SH - kleber                           # Rahmen einer Kachel (ohne Klebefläche)
+    oben = rand + kopfraum                                      # Oberkante Nutzfläche (von oben)
+    klein, gross = aufteilen(teile_sammeln(spalten), SW, SH, abstand)
+    boegen = packen(klein, SW, SH, abstand)
+    plaene = [(name,) + kachelplan(el, FW, FH) for name, el, w, h in gross]
+    n_ges = 1 + len(boegen) + sum(len(p[2]) for p in plaene)
+    sp = "ABCDEFGHIJKLMNOP"
     c = canvas.Canvas(pfad, pagesize=(PW * cm, PH * cm))
     c.setTitle(f"{kopf} – {titel} – A4 zum Zusammenkleben")
-    spalten = "ABCDEFGHIJKLMNOP"
 
-    # Seite 1: Übersicht
-    c.setFont("Helvetica-Bold", 18)
-    c.drawString(2 * cm, (PH - 2.5) * cm, kopf)
-    c.setFont("Helvetica", 10)
+    # Seite 1: Anleitung, Übersicht der gekachelten Teile, Kontrollmaße
+    c.setFont("Helvetica-Bold", 17)
+    c.drawString(1.5 * cm, (PH - 2.0) * cm, kopf)
+    c.setFont("Helvetica", 9.5)
     zeilen = [
-        f"{titel} · {zugaben}",
-        "Rote Maße = Nahtlinie (ohne Zugaben), in cm.",
-        "Drucken mit 100 % / „Tatsächliche Größe“ (nicht „An Seite anpassen“).",
-        "Danach das Kontrollquadrat nachmessen: es muss genau 10 × 10 cm groß sein.",
-        "Seiten nach Raster zusammenlegen (Spalte A, B, … von links; Reihe 1, 2, … von oben).",
-        "Rand links und oben abschneiden, Schnittkante genau auf den Rahmen des Nachbarblatts legen, kleben.",
-        "Leere Kacheln werden nicht gedruckt. Durchgezogene Linie = Schnittkante, gestrichelt = Nahtlinie.",
+        f"{titel} · {zugaben} Rote Maße = Nahtlinie in cm.",
+        "Drucken mit 100 % / „Tatsächliche Größe“, nicht „An Seite anpassen“. Kontrollquadrat nachmessen: 10 × 10 cm.",
+        f"Seite 2–{1 + len(boegen)}: kleine Teile, jedes ganz auf einem Blatt – nur ausschneiden, nichts kleben.",
+        "Danach die großen Teile, jedes für sich aus wenigen Blättern (Plan unten). So kleben:",
+        "1. Grau = Klebefläche. Prittstift auf die Klebefläche am rechten bzw. unteren Rand.",
+        "2. Nachbarblatt am Rahmen links bzw. oben abschneiden (dort steht „abschneiden“).",
+        "3. Schnittkante genau auf den Rahmen legen – die Linien laufen auf der Klebefläche weiter und müssen sich decken.",
+        "4. Erst jede Reihe von links nach rechts kleben, dann die Reihen von oben nach unten.",
     ]
     for k, z in enumerate(zeilen):
-        c.drawString(2 * cm, (PH - 3.6 - 0.6 * k) * cm, z)
-    # Mini-Layout
-    s = min(17.0 / (nx * TW), 8.0 / (ny * TH))
-    ox, oy = 2.0, PH - 8.2
-    c.saveState()
-    c.setLineWidth(0.3)
-    for e in elemente:
-        if e[0] not in ("schnitt", "quadrat"):
-            continue
+        c.drawString(1.5 * cm, (PH - 3.0 - 0.52 * k) * cm, z)
+    # Pläne der großen Teile
+    y_plan = PH - 3.0 - 0.52 * len(zeilen) - 0.6
+    s = 0.055
+    x = 1.5
+    hmax = 0
+    nr = 2 + len(boegen)
+    seiten = []
+    for name, e2, kach, nx, ny in plaene:
+        bw, bh = nx * FW * s, ny * FH * s
+        if x + bw > PW - 1.5:
+            x, y_plan, hmax = 1.5, y_plan - hmax - 1.2, 0
+        c.setFont("Helvetica-Bold", 8)
+        c.setFillColorRGB(0, 0, 0)
+        c.drawString(x * cm, y_plan * cm, name)
+        top = y_plan - 0.3
+        c.setLineWidth(0.3)
+        c.setStrokeColorRGB(0, 0, 0)
         pa = c.beginPath()
-        pts = e[1]
-        pa.moveTo((ox + pts[0][0] * s) * cm, (oy - pts[0][1] * s) * cm)
-        for x, y in pts[1:]:
-            pa.lineTo((ox + x * s) * cm, (oy - y * s) * cm)
+        pts = next(e[1] for e in e2 if e[0] == "schnitt")
+        pa.moveTo((x + pts[0][0] * s) * cm, (top - pts[0][1] * s) * cm)
+        for px, py in pts[1:]:
+            pa.lineTo((x + px * s) * cm, (top - py * s) * cm)
+        pa.close()
         c.drawPath(pa)
-    c.setStrokeColorRGB(0.2, 0.35, 0.7)
-    c.setFillColorRGB(0.2, 0.35, 0.7)
-    c.setFont("Helvetica", 6)
-    for i in range(nx):
-        for j in range(ny):
-            x0, y0 = ox + i * TW * s, oy - j * TH * s
-            if (i, j) in belegt:
-                c.rect(x0 * cm, (y0 - TH * s) * cm, TW * s * cm, TH * s * cm)
-                c.drawCentredString((x0 + TW * s / 2) * cm, (y0 - TH * s / 2) * cm, f"{spalten[i]}{j + 1}")
-    c.restoreState()
-    # Kontrollmaße
-    c.setFont("Helvetica-Bold", 11)
-    ytab = oy - ny * TH * s - 1.5
-    c.drawString(2 * cm, ytab * cm, "Kontrollmaße (Nahtlinie, ohne Zugaben)")
-    c.setFont("Helvetica", 9)
-    items = list(kontrolle.items())
-    for k, (n, v) in enumerate(items):
-        col, row = divmod(k, (len(items) + 1) // 2)
-        c.drawString((2 + 9 * col) * cm, (ytab - 0.7 - 0.45 * row) * cm, n)
-        c.drawRightString((10 + 9 * col) * cm, (ytab - 0.7 - 0.45 * row) * cm,
-                          (f"{v:g} cm" if not isinstance(v, str) else f"{v} cm").replace(".", ","))
+        c.setStrokeColorRGB(0.2, 0.35, 0.7)
+        c.setFillColorRGB(0.2, 0.35, 0.7)
+        c.setFont("Helvetica", 6)
+        for i, j in kach:
+            c.rect((x + i * FW * s) * cm, (top - (j + 1) * FH * s) * cm, FW * s * cm, FH * s * cm)
+            c.drawCentredString((x + (i + 0.5) * FW * s) * cm, (top - (j + 0.5) * FH * s) * cm,
+                                f"{sp[i]}{j + 1} · S. {nr}")
+            nr += 1
+        seiten.append((name, len(kach)))
+        x += bw + 1.0
+        hmax = max(hmax, bh + 0.3)
+    y_tab = y_plan - hmax - 1.3
+    c.setFillColorRGB(0, 0, 0)
+    c.setFont("Helvetica", 8.5)
+    c.drawString(1.5 * cm, y_tab * cm, "Blätter je Teil: " + " · ".join(f"{n} {k}" for n, k in seiten)
+                 + f" · Einzelblätter: {len(boegen)} · gesamt {n_ges} Seiten")
+    c.setFont("Helvetica-Bold", 10)
+    c.drawString(1.5 * cm, (y_tab - 0.8) * cm, "Kontrollmaße (Nahtlinie, ohne Zugaben)")
     c.setFont("Helvetica", 8)
-    c.drawString(2 * cm, 1.5 * cm, f"Erstellt {date.today().strftime('%d.%m.%Y')} · {len(kacheln)} Druckseiten folgen")
+    items = list(kontrolle.items())
+    zeilen_n = (len(items) + 1) // 2
+    for k, (n, v) in enumerate(items):
+        col, row = divmod(k, zeilen_n)
+        yy = y_tab - 1.35 - 0.4 * row
+        c.drawString((1.5 + 9.3 * col) * cm, yy * cm, n)
+        c.drawRightString((10.0 + 9.3 * col) * cm, yy * cm,
+                          (f"{v:g} cm" if not isinstance(v, str) else f"{v} cm").replace(".", ","))
+    c.setFont("Helvetica", 7)
+    c.drawString(1.5 * cm, 1.0 * cm, f"Erstellt {date.today().strftime('%d.%m.%Y')}")
     c.showPage()
 
-    kacheln_drucken(c, elemente, H, kacheln, PW, PH, RAND, TW, TH, kurz)
+    seite = 2
+    fuss = "mit 100 % drucken · Kontrollquadrat 10 × 10 cm"
+    # Einzelblätter
+    for _, inhalt in boegen:
+        el = []
+        for name, e, x0, y0, gedreht, h in inhalt:
+            e2 = drehen90(e, h) if gedreht else e
+            el += verschieben(e2, (rand + x0 + abstand / 2, oben + y0 + abstand / 2))
+        pdf_zeichnen(c, el, PH)
+        c.setFillColorRGB(0.25, 0.25, 0.25)
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(rand * cm, (PH - rand - 0.35) * cm, ", ".join(t[0] for t in inhalt))
+        c.setFont("Helvetica", 7)
+        c.drawRightString((PW - rand) * cm, (PH - rand - 0.35) * cm, f"{kurz} · Seite {seite}/{n_ges}")
+        c.drawString(rand * cm, (rand + 0.05) * cm, f"Ganze Teile – nur ausschneiden, nichts kleben · {fuss}")
+        c.showPage()
+        seite += 1
+
+    # Große Teile, gekachelt mit Klebeflächen
+    for name, e2, kach, nx, ny in plaene:
+        ks = set(kach)
+        for i, j in kach:
+            re_, un_ = (i + 1, j) in ks, (i, j + 1) in ks
+            li_, ob_ = (i - 1, j) in ks, (i, j - 1) in ks
+            ecke = (i + 1, j + 1) in ks
+            x0, y0 = rand, oben  # Rahmen links oben (von oben gemessen)
+            yb = PH - y0 - FH    # Rahmen unten (von unten gemessen)
+            # Klebeflächen grau
+            c.setFillColorRGB(0.86, 0.86, 0.86)
+            if re_:
+                c.rect((x0 + FW) * cm, (yb - (kleber if (un_ and ecke) else 0)) * cm, kleber * cm,
+                       (FH + (kleber if (un_ and ecke) else 0)) * cm, stroke=0, fill=1)
+            if un_:
+                c.rect(x0 * cm, (yb - kleber) * cm, FW * cm, kleber * cm, stroke=0, fill=1)
+            # Inhalt: Rahmen plus Klebeflächen
+            c.saveState()
+            p = c.beginPath()
+            p.rect(x0 * cm, yb * cm, FW * cm, FH * cm)
+            if re_:
+                p.rect((x0 + FW) * cm, yb * cm, kleber * cm, FH * cm)
+            if un_:
+                p.rect(x0 * cm, (yb - kleber) * cm, FW * cm, kleber * cm)
+            if re_ and un_ and ecke:
+                p.rect((x0 + FW) * cm, (yb - kleber) * cm, kleber * cm, kleber * cm)
+            c.clipPath(p, stroke=0)
+            pdf_zeichnen(c, verschieben(e2, (x0 - i * FW, y0 - j * FH)), PH)
+            c.restoreState()
+            # Rahmen
+            c.setStrokeColorRGB(0.45, 0.45, 0.45)
+            c.setLineWidth(0.5)
+            c.setDash([])
+            c.rect(x0 * cm, yb * cm, FW * cm, FH * cm)
+            c.setFillColorRGB(0.35, 0.35, 0.35)
+            c.setFont("Helvetica", 6.5)
+            if re_:
+                c.saveState()
+                c.translate((x0 + FW + kleber / 2 + 0.1) * cm, (yb + FH / 2) * cm)
+                c.rotate(90)
+                c.drawCentredString(0, 0, f"KLEBEFLÄCHE – {name} {sp[i + 1]}{j + 1} hier auflegen")
+                c.restoreState()
+            if un_:
+                c.drawCentredString((x0 + FW / 2) * cm, (yb - kleber / 2 - 0.1) * cm,
+                                    f"KLEBEFLÄCHE – {name} {sp[i]}{j + 2} hier auflegen")
+            if li_:
+                c.saveState()
+                c.translate((x0 - 0.15) * cm, (yb + FH / 2) * cm)
+                c.rotate(90)
+                c.drawCentredString(0, 0, "am Rahmen abschneiden")
+                c.restoreState()
+            if ob_:
+                c.drawCentredString((x0 + FW / 2) * cm, (yb + FH + 0.12) * cm, "am Rahmen abschneiden")
+            # Kopfzeile
+            c.setFillColorRGB(0.1, 0.1, 0.1)
+            c.setFont("Helvetica-Bold", 11)
+            c.drawString(rand * cm, (PH - rand - 0.4) * cm, f"{name} {sp[i]}{j + 1}")
+            c.setFont("Helvetica", 7)
+            nb = []
+            if li_:
+                nb.append(f"links {sp[i - 1]}{j + 1}")
+            if ob_:
+                nb.append(f"oben {sp[i]}{j}")
+            if re_:
+                nb.append(f"rechts {sp[i + 1]}{j + 1}")
+            if un_:
+                nb.append(f"unten {sp[i]}{j + 2}")
+            c.drawRightString((PW - rand) * cm, (PH - rand - 0.4) * cm,
+                              f"{kurz} · Seite {seite}/{n_ges} · {name}: {len(kach)} Blätter · " + ", ".join(nb))
+            c.drawString(rand * cm, (rand + 0.05) * cm, f"Grau = Klebefläche (Prittstift) · {fuss}")
+            c.showPage()
+            seite += 1
     c.save()
-    return len(kacheln), nx, ny
+    return n_ges, len(boegen), [(p[0], len(p[2])) for p in plaene]
 
 
 def main():
@@ -1587,7 +1748,8 @@ def main():
         basis = os.path.join(HERE, f"grundschnitt_{v}")
         svg(elemente, W, H, basis + "_1zu1.svg")
         pdf_gross(elemente, W, H, basis + "_A0.pdf", titel)
-        n, nx, ny = pdf_a4(elemente, W, H, basis + "_A4.pdf", kontrolle, titel)
+        n, n_einzel, gross = pdf_a4_kleben(teile, basis + "_A4.pdf", kontrolle, titel)
+        print(f"  A4: {n} Seiten, davon {n_einzel} Einzelblätter; gekachelt: " + ", ".join(f"{a} {b}" for a, b in gross))
         for papier in ("A1", "A2"):
             nb, nges, gross = pdf_bogen_teile(teile, basis + f"_{papier}.pdf", papier, titel)
             print(f"  {papier}: {nges} Bögen, davon {nb} ohne Kleben" + (f"; gekachelt: {', '.join(gross)}" if gross else ""))
@@ -1595,7 +1757,7 @@ def main():
             json.dump(dict(variante=titel,
                            koerper={k: {"wert": w, "quelle": q} for k, (w, q) in KOERPER.items()},
                            konstruktion=M, kontrollmasse=kontrolle), f, ensure_ascii=False, indent=2)
-        print(f"{titel}: Blatt {W:.1f} × {H:.1f} cm, A4: {n} Seiten (Raster {nx}×{ny})")
+        print(f"{titel}: Blatt {W:.1f} × {H:.1f} cm")
         for k, w in kontrolle.items():
             print(f"  {k:32s} {w if isinstance(w, str) else f'{w:6.1f}'} cm")
 

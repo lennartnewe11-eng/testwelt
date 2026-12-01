@@ -11,7 +11,7 @@ Weitere Details (Bund, Manschetten) folgen im nächsten Schritt.
 
 | Datei (je Variante `dreiteilig` / `einteilig`) | Zweck |
 |---|---|
-| `grundschnitt_<variante>_A4.pdf` | Seite 1 Übersicht + Kontrollmaße, danach A4-Seiten zum Zusammenkleben (27 bzw. 24) |
+| `grundschnitt_<variante>_A4.pdf` | A4 mit **möglichst wenig Kleben** (28 bzw. 26 Seiten): Seite 1 Anleitung, Klebeplan und Kontrollmaße; kleine Teile ganz auf einem Blatt; große Teile einzeln in ihrer günstigsten Lage gekachelt (dreiteilig: Rücken 6, Passe 2, Vorderteil 6, Vorderärmel 3, Oberärmel 4, Hinterärmel 3 Blätter). Jede Kachel hat rechts/unten eine 1,5 cm breite graue **Klebefläche** für den Klebestift, auf der die Linien weiterlaufen |
 | `grundschnitt_<variante>_A0.pdf` | eine große Seite 1:1 für Copyshop / Plotter |
 | `grundschnitt_<variante>_A1.pdf`, `_A2.pdf` | Großformat für den Copyshop, **jedes Teil am Stück** auf einem Bogen (gedreht oder schräg gelegt). A1: 3 Bögen, nichts kleben. A2: dreiteilig 8 Bögen, nur Rücken und Oberärmel (zu lang für A2) aus je 2 Bögen kleben; einteilig 6 Bögen, Rücken und Ärmel kleben |
 | `grundschnitt_<variante>_1zu1.svg` | dasselbe als SVG 1:1 |
@@ -22,7 +22,8 @@ Weitere Details (Bund, Manschetten) folgen im nächsten Schritt.
 Kugelhöhe), Weiten auf Brust-, Taillen-, Oberarm- und Ellbogenlinie und am Saum (Rumpf als halbe Weiten),
 Nahtlängen (Halsloch, Schulter, Armloch, Seitennaht, Kugel vorne/hinten, Unterarmnaht, vordere und hintere Ärmelnaht).
 
-**Drucken:** 100 % / „Tatsächliche Größe“. Kontrollquadrat (10 × 10 cm, oben rechts) nachmessen.
+**Drucken:** 100 % / „Tatsächliche Größe“. Kontrollquadrat (10 × 10 cm) nachmessen.
+**A4 kleben:** Nachbarblatt am Rahmen links bzw. oben abschneiden, auf die graue Klebefläche legen, bis die Linien sich decken, mit Klebestift kleben; erst die Reihen, dann die Reihen untereinander.
 Nahtzugabe 1,5 cm und Saumzugabe 3 cm sind enthalten. Durchgezogene Linie = Schnittkante, gestrichelt = Nahtlinie.
 
 ## Vordere Passe und Brusttasche

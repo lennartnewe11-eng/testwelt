@@ -374,9 +374,9 @@ def main():
     kopf = "Shearling-Fliegerjacke · Gr. L · oversized"
     g.svg(el, W, H, basis + "_1zu1.svg")
     g.pdf_gross(el, W, H, basis + "_A0.pdf", titel, kopf="Shearling-Fliegerjacke")
-    n, nx, ny = g.pdf_a4(el, W, H, basis + "_A4.pdf", kontrolle, titel, kopf=kopf,
-                         zugaben="NZ 1 cm, Säume 4 cm (nach außen umschlagen).",
-                         kurz="Shearling-Fliegerjacke L")
+    n, n_einzel, a4_gross = g.pdf_a4_kleben(spalten, basis + "_A4.pdf", kontrolle, titel, kopf=kopf,
+                                         zugaben="NZ 1 cm, Säume 4 cm (nach außen umschlagen).",
+                                         kurz="Shearling-Fliegerjacke L")
     for papier in ("A1", "A2"):
         nb, nges, gross = g.pdf_bogen_teile(spalten, basis + f"_{papier}.pdf", papier, titel,
                                             kopf="Shearling-Fliegerjacke", kurz="Shearling-Fliegerjacke L")
@@ -384,7 +384,8 @@ def main():
     with open(os.path.join(HERE, "masse.json"), "w", encoding="utf-8") as f:
         json.dump(dict(koerper={k: {"wert": w, "quelle": q} for k, (w, q) in KOERPER.items()},
                        felldicke=FELL, konstruktion=S, kontrollmasse=kontrolle), f, ensure_ascii=False, indent=2)
-    print(f"Blatt {W:.1f} × {H:.1f} cm, A4: {n} Seiten (Raster {nx}×{ny})")
+    print(f"Blatt {W:.1f} × {H:.1f} cm, A4: {n} Seiten, davon {n_einzel} Einzelblätter; gekachelt: "
+          + ", ".join(f"{a} {b}" for a, b in a4_gross))
     for k, w in kontrolle.items():
         print(f"  {k:36s} {w if isinstance(w, str) else f'{w:6.1f}'} cm")
 
