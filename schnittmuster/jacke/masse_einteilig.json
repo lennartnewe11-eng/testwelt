@@ -48,6 +48,9 @@
     "hinternaht_saum": 0.45,
     "vordernaht_kugel": 14.0,
     "vordernaht_saum": 0.45,
+    "patch_durchmesser": 13.0,
+    "patch_nz": 1.0,
+    "patch_lage": 0.5,
     "ellbogen_mehrweite": 1.0,
     "passe_unter_hals": 8.1,
     "tasche_x": 4.5,
@@ -104,6 +107,7 @@
     "Oberarmweite Ärmel": 42.0,
     "Saumweite Ärmel": 27.0,
     "Unterarmnaht": 47.1,
+    "Ellbogen-Patch Ø fertig / Zuschnitt": "13 / 15",
     "Halsloch gesamt (für Kragen)": 42.6
   }
 }

@@ -4,14 +4,14 @@ Zwei Varianten, Rumpf identisch:
 
 | Variante | Teile |
 |---|---|
-| **dreiteilig** – vordere und hintere Ärmelnaht, Ärmel biegt leicht nach vorn | Rücken (1× im Stoffbruch), vordere Passe (2×), Vorderteil (2×), Vorderärmel (2×), Oberärmel (2×), Hinterärmel (2×), Taschenbeutel (2×), Kragensteg + Kragen (je 2× im Stoffbruch) |
-| **einteilig** – ohne Ärmelnähte vorne/hinten | Rücken (1× im Stoffbruch), vordere Passe (2×), Vorderteil (2×), Ärmel (2×), Taschenbeutel (2×), Kragensteg + Kragen (je 2× im Stoffbruch) |
+| **dreiteilig** – vordere und hintere Ärmelnaht, Ärmel biegt leicht nach vorn | Rücken (1× im Stoffbruch), vordere Passe (2×), Vorderteil (2×), Vorderärmel (2×), Oberärmel (2×), Hinterärmel (2×), Taschenbeutel (2×), Kragensteg + Kragen (je 2× im Stoffbruch), Ellbogen-Patch (2×) |
+| **einteilig** – ohne Ärmelnähte vorne/hinten | Rücken (1× im Stoffbruch), vordere Passe (2×), Vorderteil (2×), Ärmel (2×), Taschenbeutel (2×), Kragensteg + Kragen (je 2× im Stoffbruch), Ellbogen-Patch (2×) |
 
 Weitere Details (Bund, Manschetten) folgen im nächsten Schritt.
 
 | Datei (je Variante `dreiteilig` / `einteilig`) | Zweck |
 |---|---|
-| `grundschnitt_<variante>_A4.pdf` | A4 mit **möglichst wenig Kleben** (28 bzw. 26 Seiten): Seite 1 Anleitung, Klebeplan und Kontrollmaße; kleine Teile ganz auf einem Blatt; große Teile einzeln in ihrer günstigsten Lage gekachelt (dreiteilig: Rücken 6, Passe 2, Vorderteil 6, Vorderärmel 3, Oberärmel 4, Hinterärmel 3 Blätter). Jede Kachel hat rechts/unten eine 1,5 cm breite graue **Klebefläche** für den Klebestift, auf der die Linien weiterlaufen |
+| `grundschnitt_<variante>_A4.pdf` | A4 mit **möglichst wenig Kleben** (29 bzw. 27 Seiten): Seite 1 Anleitung, Klebeplan und Kontrollmaße; kleine Teile ganz auf einem Blatt; große Teile einzeln in ihrer günstigsten Lage gekachelt (dreiteilig: Rücken 6, Passe 2, Vorderteil 6, Vorderärmel 3, Oberärmel 4, Hinterärmel 3 Blätter). Jede Kachel hat rechts/unten eine 1,5 cm breite graue **Klebefläche** für den Klebestift, auf der die Linien weiterlaufen |
 | `grundschnitt_<variante>_A0.pdf` | eine große Seite 1:1 für Copyshop / Plotter |
 | `grundschnitt_<variante>_A1.pdf`, `_A2.pdf` | Großformat für den Copyshop, **jedes Teil am Stück** auf einem Bogen (gedreht oder schräg gelegt). A1: 3 Bögen, nichts kleben. A2: dreiteilig 8 Bögen, nur Rücken und Oberärmel (zu lang für A2) aus je 2 Bögen kleben; einteilig 6 Bögen, Rücken und Ärmel kleben |
 | `grundschnitt_<variante>_1zu1.svg` | dasselbe als SVG 1:1 |
@@ -59,6 +59,15 @@ die 2 cm Übertritt am Halsloch werden mit dem Beleg versäubert.
 Knöpfe (Vorschlag): 6 Stück auf der vorderen Mitte, der erste 1,5 cm unter dem Halsloch, der letzte 4 cm über dem Saum,
 Abstand 10,7 cm. Knopflöcher bei Herrenjacken im linken Vorderteil (getragen links), Knöpfe rechts.
 Mit dem Bund ändert sich die Lage des untersten Knopfs noch.
+
+## Ellbogen-Patches
+
+Rund, **Ø 13 cm fertig**, Zuschnitt Ø 15 cm (1 cm Einschlag; aus Leder/Wildleder ohne Zugabe auf der
+Nahtlinie zuschneiden). Mitte auf der Ellbogenlinie, halbwegs zwischen Ärmelmitte und hinterer Unterarmnaht
+(9,1 cm hinter der Ärmelmitte) – das ist die Lage des Ellbogens. Die Lage ist gestrichelt mit Mittelkreuz auf
+den Ärmeln eingezeichnet; beim dreiteiligen Ärmel liegt sie über der hinteren Ärmelnaht (anteilig auf Ober- und
+Hinterärmel): erst die hintere Naht schließen und bügeln, dann den Patch aufsteppen, dann die Unterarmnaht.
+Größe und Lage: `patch_durchmesser`, `patch_lage` in `grundschnitt.py`.
 
 ## Kragen (Steg + Fall)
 

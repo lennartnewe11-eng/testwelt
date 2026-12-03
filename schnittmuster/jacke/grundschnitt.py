@@ -64,7 +64,10 @@ M = dict(
     hinternaht_kugel=14.0,  # hintere Ärmelnaht beginnt so weit (Bogen) über der Unterarmnaht
     hinternaht_saum=0.45,   # Lage am Saum: Anteil der halben Saumweite hinter der Mitte
     vordernaht_kugel=14.0,  # vordere Ärmelnaht (dreiteilig): so weit (Bogen) über der vorderen Unterarmnaht
-    vordernaht_saum=0.45,   # Lage am Saum: Anteil der halben Saumweite vor der Mitte (spiegelgleich zur hinteren)
+    vordernaht_saum=0.45,
+    patch_durchmesser=13.0,  # Ellbogen-Patch rund, fertig
+    patch_nz=1.0,            # Einschlag (bei Leder/Wildleder: 0, auf der Nahtlinie zuschneiden)
+    patch_lage=0.5,          # Mitte zwischen Ärmelmitte (0) und hinterer Unterarmnaht (1), auf der Ellbogenlinie   # Lage am Saum: Anteil der halben Saumweite vor der Mitte (spiegelgleich zur hinteren)
     ellbogen_mehrweite=1.0,  # Oberärmel an der hinteren Naht länger -> Ärmel biegt nach vorn
     # Passe und Brusttasche (Vorderteil)
     passe_unter_hals=8.1,   # Passennaht: so weit unter der vorderen Mitte am Halsloch (waagerecht)
@@ -346,6 +349,46 @@ def knopf(T, y, r=0.85):
     T.innen.append(("faden", np.stack([r * np.cos(t), y + r * np.sin(t)], axis=-1)))
     T.innen.append(("faden", np.array([(-0.45, y), (0.45, y)])))
     T.innen.append(("faden", np.array([(0.0, y - 0.45), (0.0, y + 0.45)])))
+
+
+def ellbogen_patch():
+    r = M["patch_durchmesser"] / 2
+    t1 = np.linspace(0, math.pi, 90)
+    t2 = np.linspace(math.pi, 2 * math.pi, 90)
+    P = Teil("Ellbogen-Patch")
+    P.kante("Rand oben", np.stack([r + r * np.cos(t1), r - r * np.sin(t1)], axis=-1)[::-1] * (1, 1), M["patch_nz"])
+    P.kante("Rand unten", np.stack([r + r * np.cos(t2), r - r * np.sin(t2)], axis=-1)[::-1] * (1, 1), M["patch_nz"])
+    # Kanten so ordnen, dass sie aneinander anschließen
+    a, b = P.kanten
+    if not np.allclose(a[1][-1], b[1][0]):
+        P.kanten = [a, (b[0], b[1][::-1], b[2])]
+    fadenlauf(P, (r + 3.2, 2.5), (r + 3.2, 2 * r - 2.5), g=0.5)
+    text(P, (r - 1.8, r - 0.6), "ELLBOGEN-", 0.7, gewicht="bold")
+    text(P, (r - 1.8, r + 0.3), "PATCH", 0.7, gewicht="bold")
+    text(P, (r - 1.8, r + 1.3), "2× zuschneiden", 0.5)
+    text(P, (r - 1.8, r + 2.1), f"Ø {zahl(2 * r)} fertig", 0.5)
+    text(P, (r - 1.8, r + 2.8), f"+ {zahl(M['patch_nz'])} cm Einschlag", 0.42)
+    masslinie(P, (0, r + 4.2), (2 * r, r + 4.2), f"Ø {zahl(2 * r)}", t=0.3, g=0.5)
+    return P
+
+
+def patch_markieren(T, mitte, abbild=None):
+    """Lage des Ellbogen-Patches auf einem Ärmelteil einzeichnen (am Teil abgeschnitten)."""
+    from shapely.geometry import LineString as LS
+    r = M["patch_durchmesser"] / 2
+    t = np.linspace(0, 2 * math.pi, 181)
+    kreis = np.stack([mitte[0] + r * np.cos(t), mitte[1] + r * np.sin(t)], axis=-1)
+    if abbild is not None:
+        kreis = np.array([abbild(p) for p in kreis])
+    teil = LS(kreis).intersection(T.poly().buffer(0.02))
+    for g_ in (getattr(teil, "geoms", None) or [teil]):
+        if not g_.is_empty and g_.geom_type == "LineString":
+            T.innen.append(("stepp", np.array(g_.coords)))
+    m = np.asarray(abbild(np.asarray(mitte, float)) if abbild else mitte, float)
+    if T.poly().contains(Point(m)):
+        T.innen.append(("stepp", np.array([m - (0.6, 0), m + (0.6, 0)])))
+        T.innen.append(("stepp", np.array([m - (0, 0.6), m + (0, 0.6)])))
+        text(T, (m[0], m[1] - 1.0), "Ellbogen-Patch", 0.55)
 
 
 def taschenbeutel():
@@ -1000,13 +1043,15 @@ def bauen(variante="dreiteilig"):
         masslinie(A, (-0.8, 0), (-0.8, L), f"Ärmellänge {zahl(L)}", t=0.82)
         masslinie(A, (0.8, 0), (0.8, h), f"Kugelhöhe {zahl(h)}", t=0.55, unten=True)
         weite(A, h, "Oberarmweite", t=0.6)
-        weite(A, ye, "Ellbogenweite", t=0.6)
+        weite(A, ye, "Ellbogenweite", t=0.3)
+        patch_markieren(A, (M["patch_lage"] * xe, ye))
         masslinie(A, (-sh, L), (sh, L), f"Saumweite {zahl(2 * sh)}", t=0.3)
         nahtmass(A, "Armkugel", "Kugel vorne", s1=s_schulter)
         nahtmass(A, "Armkugel", "Kugel hinten", s0=s_schulter)
         nahtmass(A, "Unterarmnaht vorne", "Unterarmnaht", f=0.3)
         nahtmass(A, "Unterarmnaht hinten", "Unterarmnaht", f=0.7)
-        teile = [[R], [VP, VU], [A], ["quadrat", TB, (KF, "quer"), KS]]
+        EP = ellbogen_patch()
+        teile = [[R], [VP, VU], [A], ["quadrat", TB, (KF, "quer"), KS, EP]]
         kontrolle.update({
             "Armkugel gesamt": round(kv, 1),
             "Mehrweite Kugel": round(kv - ah, 1),
@@ -1034,10 +1079,10 @@ def bauen(variante="dreiteilig"):
             fadenlauf(AO, (-5.5, h + 3), (-5.5, L - 9))
             hilfslinie(AO, [(xf(h), h), (xs(h), h)], "Oberarmlinie", (xf(h) + 0.8, h - 0.4), groesse=0.7)
             hilfslinie(AO, [p["fu"], p["su"]], "Ellbogenlinie", (p["fu"][0] + 0.8, ye - 0.4), groesse=0.7)
-            text(AO, (5.4, h + 8), "OBERÄRMEL", 1.3, gewicht="bold")
-            text(AO, (5.4, h + 9.6), "2× zuschneiden", 0.8)
-            text(AO, (5.4, h + 10.7), "(gegengleich)", 0.8)
-            text(AO, (5.4, h + 11.8), kopf, 0.5)
+            text(AO, (4.6, h + 4.6), "OBERÄRMEL", 1.3, gewicht="bold")
+            text(AO, (4.6, h + 6.1), "2× zuschneiden", 0.8)
+            text(AO, (4.6, h + 7.2), "(gegengleich)", 0.8)
+            text(AO, (4.6, h + 8.2), kopf, 0.5)
             knips(AO, "Armkugel", s_schulter - k0)
             knips(AO, "Vordere Ärmelnaht", p["af_oben"], von_ende=True)
             knips(AO, "Vordere Ärmelnaht", p["bf_unten"])
@@ -1060,8 +1105,8 @@ def bauen(variante="dreiteilig"):
             nahtmass(AO, "Armkugel", "Kugel hinten", s0=s_schulter, f=0.45)
             nahtmass(AO, "Unterarmnaht", "Unterarmnaht", f=0.3)
             saum_a = AO.k("Ärmelsaum")[-1]
-        text(AO, (xs(ye + 4) - 1.2, ye + 4), "Mehrweite", 0.7, anker="end")
-        text(AO, (xs(ye + 5) - 1.2, ye + 5), "einhalten", 0.7, anker="end")
+        text(AO, (xs(ye + 9) - 1.2, ye + 9), "Mehrweite", 0.7, anker="end")
+        text(AO, (xs(ye + 10) - 1.2, ye + 10), "einhalten", 0.7, anker="end")
         knips(AO, "Hintere Ärmelnaht", p["a_oben"])
         knips(AO, "Hintere Ärmelnaht", p["b_unten"], von_ende=True)
         masslinie(AO, (-0.8, 0), knick, "", t=0.5)
@@ -1069,7 +1114,7 @@ def bauen(variante="dreiteilig"):
         AO.innen = [e for e in AO.innen if not (e[0] == "text" and e[2] == "")]
         masslinie(AO, (0.8, 0), (0.8, h), f"Kugelhöhe {zahl(h)}", t=0.55, unten=True)
         weite(AO, h, "Oberarm", t=0.6)
-        weite(AO, ye, "Ellbogen", t=0.6)
+        weite(AO, ye, "Ellbogen", t=0.42)
         sb = AO.k("Ärmelsaum")[0]
         masslinie(AO, saum_a, sb, f"Saum {zahl(np.linalg.norm(sb - saum_a))}", t=0.25)
         nahtmass(AO, "Hintere Ärmelnaht", "Hintere Naht", f=0.8)
@@ -1110,11 +1155,16 @@ def bauen(variante="dreiteilig"):
         knips(AH, "Hintere Ärmelnaht", p["b_unten"])
         weite(AH, h, "Oberarm", t=0.5, g=0.55)
         weite(AH, ye, "Ellbogen", t=0.5, g=0.55)
+        # Ellbogen-Patch: Mitte auf der Ellbogenlinie zwischen Ärmelmitte und hinterer Unterarmnaht
+        pm = (M["patch_lage"] * xb(ye), ye)
+        patch_markieren(AO, pm, abbild=lambda q: rot_um(q, p["pf"], p["th"]) if q[1] > ye else q)
+        patch_markieren(AH, pm)
+        EP = ellbogen_patch()
         masslinie(AH, p["sh"], (p["s"], L), f"Saum {zahl(p['s'] - p['sh'][0])}", t=0.5, g=0.55)
         nahtmass(AH, "Armkugel", "Kugel", g=0.55, f=0.4)
         nahtmass(AH, "Unterarmnaht", "Unterarmnaht", f=0.6, g=0.6)
         nahtmass(AH, "Hintere Ärmelnaht", "Hintere Naht", f=0.25, g=0.6)
-        teile = [[R], [VP, VU]] + ([[AV]] if drei else []) + [[AO], [AH], ["quadrat", TB, (KF, "quer"), KS]]
+        teile = [[R], [VP, VU]] + ([[AV]] if drei else []) + [[AO], [AH, EP], ["quadrat", TB, (KF, "quer"), KS]]
         kontrolle.update({
             "Armkugel gesamt": round(kv, 1),
             "Mehrweite Kugel": round(kv - ah, 1),
@@ -1129,6 +1179,7 @@ def bauen(variante="dreiteilig"):
             "Vorschub am Ärmelsaum": round(p["vorschub"], 1),
             **({"Vordere Ärmelnaht (beide Teile)": round(laenge(AV.k("Vordere Ärmelnaht")), 1)} if drei else {}),
         })
+    kontrolle["Ellbogen-Patch Ø fertig / Zuschnitt"] = f"{zahl(M['patch_durchmesser'])} / {zahl(M['patch_durchmesser'] + 2 * M['patch_nz'])}"
     kontrolle["Halsloch gesamt (für Kragen)"] = round(2 * (laenge(V.k("Halsloch")) + laenge(R.k("Halsloch"))), 1)
     return teile, kontrolle
 
