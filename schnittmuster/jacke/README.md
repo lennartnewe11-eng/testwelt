@@ -15,6 +15,7 @@ Weitere Details (Bund, Manschetten) folgen im nächsten Schritt.
 | `grundschnitt_<variante>_A0.pdf` | eine große Seite 1:1 für Copyshop / Plotter |
 | `grundschnitt_<variante>_A1.pdf`, `_A2.pdf` | Großformat für den Copyshop, **jedes Teil am Stück** auf einem Bogen (gedreht oder schräg gelegt). A1: 3 Bögen, nichts kleben. A2: dreiteilig 8 Bögen, nur Rücken und Oberärmel (zu lang für A2) aus je 2 Bögen kleben; einteilig 6 Bögen, Rücken und Ärmel kleben |
 | `grundschnitt_<variante>_1zu1.svg` | dasselbe als SVG 1:1 |
+| `ellbogen_patch_A4.pdf` | nur der Ellbogen-Patch auf einer A4-Seite |
 | `masse_<variante>.json` | alle verwendeten Maße und Kontrollmaße |
 | `grundschnitt.py` | Konstruktion; nach Maßänderung `python3 grundschnitt.py` neu ausführen |
 
@@ -62,12 +63,14 @@ Mit dem Bund ändert sich die Lage des untersten Knopfs noch.
 
 ## Ellbogen-Patches
 
-Rund, **Ø 13 cm fertig**, Zuschnitt Ø 15 cm (1 cm Einschlag; aus Leder/Wildleder ohne Zugabe auf der
-Nahtlinie zuschneiden). Mitte auf der Ellbogenlinie, halbwegs zwischen Ärmelmitte und hinterer Unterarmnaht
-(9,1 cm hinter der Ärmelmitte) – das ist die Lage des Ellbogens. Die Lage ist gestrichelt mit Mittelkreuz auf
-den Ärmeln eingezeichnet; beim dreiteiligen Ärmel liegt sie über der hinteren Ärmelnaht (anteilig auf Ober- und
-Hinterärmel): erst die hintere Naht schließen und bügeln, dann den Patch aufsteppen, dann die Unterarmnaht.
-Größe und Lage: `patch_durchmesser`, `patch_lage` in `grundschnitt.py`.
+**Oval, 11,5 × 15 cm fertig** (lange Seite längs am Arm), Zuschnitt 13,5 × 17 cm (1 cm Einschlag; aus
+Leder/Wildleder ohne Zugabe auf der Nahtlinie zuschneiden). Einzeln zum Ausdrucken: `ellbogen_patch_A4.pdf`
+(eine A4-Seite mit 5-cm-Kontrollquadrat); außerdem in allen Gesamt-PDFs enthalten.
+
+Mitte auf der Ellbogenlinie, halbwegs zwischen Ärmelmitte und hinterer Unterarmnaht (9,1 cm hinter der
+Ärmelmitte). Die Lage ist gestrichelt mit Mittelkreuz auf den Ärmeln eingezeichnet; beim dreiteiligen Ärmel liegt
+sie über der hinteren Ärmelnaht (anteilig auf Ober- und Hinterärmel): erst die hintere Naht schließen und bügeln,
+dann den Patch aufsteppen, dann die Unterarmnaht. Größe und Lage: `patch_breite`, `patch_hoehe`, `patch_lage`.
 
 ## Kragen (Steg + Fall)
 

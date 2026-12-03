@@ -65,7 +65,8 @@ M = dict(
     hinternaht_saum=0.45,   # Lage am Saum: Anteil der halben Saumweite hinter der Mitte
     vordernaht_kugel=14.0,  # vordere Ärmelnaht (dreiteilig): so weit (Bogen) über der vorderen Unterarmnaht
     vordernaht_saum=0.45,
-    patch_durchmesser=13.0,  # Ellbogen-Patch rund, fertig
+    patch_breite=11.5,       # Ellbogen-Patch oval, fertig: quer zum Arm
+    patch_hoehe=15.0,        # ... längs am Arm
     patch_nz=1.0,            # Einschlag (bei Leder/Wildleder: 0, auf der Nahtlinie zuschneiden)
     patch_lage=0.5,          # Mitte zwischen Ärmelmitte (0) und hinterer Unterarmnaht (1), auf der Ellbogenlinie   # Lage am Saum: Anteil der halben Saumweite vor der Mitte (spiegelgleich zur hinteren)
     ellbogen_mehrweite=1.0,  # Oberärmel an der hinteren Naht länger -> Ärmel biegt nach vorn
@@ -352,32 +353,32 @@ def knopf(T, y, r=0.85):
 
 
 def ellbogen_patch():
-    r = M["patch_durchmesser"] / 2
-    t1 = np.linspace(0, math.pi, 90)
-    t2 = np.linspace(math.pi, 2 * math.pi, 90)
+    """Ovaler Ellbogen-Patch; lange Achse längs am Arm."""
+    rx, ry = M["patch_breite"] / 2, M["patch_hoehe"] / 2
+    t1 = np.linspace(math.pi, 0, 90)          # obere Hälfte, links -> rechts
+    t2 = np.linspace(0, -math.pi, 90)         # untere Hälfte, rechts -> links
+    oval = lambda t: np.stack([rx + rx * np.cos(t), ry - ry * np.sin(t)], axis=-1)
     P = Teil("Ellbogen-Patch")
-    P.kante("Rand oben", np.stack([r + r * np.cos(t1), r - r * np.sin(t1)], axis=-1)[::-1] * (1, 1), M["patch_nz"])
-    P.kante("Rand unten", np.stack([r + r * np.cos(t2), r - r * np.sin(t2)], axis=-1)[::-1] * (1, 1), M["patch_nz"])
-    # Kanten so ordnen, dass sie aneinander anschließen
-    a, b = P.kanten
-    if not np.allclose(a[1][-1], b[1][0]):
-        P.kanten = [a, (b[0], b[1][::-1], b[2])]
-    fadenlauf(P, (r + 3.2, 2.5), (r + 3.2, 2 * r - 2.5), g=0.5)
-    text(P, (r - 1.8, r - 0.6), "ELLBOGEN-", 0.7, gewicht="bold")
-    text(P, (r - 1.8, r + 0.3), "PATCH", 0.7, gewicht="bold")
-    text(P, (r - 1.8, r + 1.3), "2× zuschneiden", 0.5)
-    text(P, (r - 1.8, r + 2.1), f"Ø {zahl(2 * r)} fertig", 0.5)
-    text(P, (r - 1.8, r + 2.8), f"+ {zahl(M['patch_nz'])} cm Einschlag", 0.42)
-    masslinie(P, (0, r + 4.2), (2 * r, r + 4.2), f"Ø {zahl(2 * r)}", t=0.3, g=0.5)
+    P.kante("Rand oben", oval(t1), M["patch_nz"])
+    P.kante("Rand unten", oval(t2), M["patch_nz"])
+    fadenlauf(P, (rx + 2.8, ry + 1.0), (rx + 2.8, ry + 6.0), g=0.32)
+    tx = rx - 2.8
+    text(P, (tx, ry - 3.4), "ELLBOGEN-", 0.6, gewicht="bold")
+    text(P, (tx, ry - 2.65), "PATCH", 0.6, gewicht="bold")
+    text(P, (tx, ry - 1.85), "2× zuschneiden", 0.42)
+    text(P, (tx, ry - 1.2), f"{zahl(2 * rx)} × {zahl(2 * ry)} fertig", 0.42)
+    text(P, (tx, ry - 0.6), f"+ {zahl(M['patch_nz'])} cm Einschlag", 0.36)
+    masslinie(P, (0, ry), (2 * rx, ry), f"{zahl(2 * rx)}", t=0.78, g=0.45)          # breiteste Stelle
+    masslinie(P, (rx, 0), (rx, 2 * ry), f"{zahl(2 * ry)}", t=0.8, g=0.45, unten=True)  # längste Stelle
     return P
 
 
 def patch_markieren(T, mitte, abbild=None):
     """Lage des Ellbogen-Patches auf einem Ärmelteil einzeichnen (am Teil abgeschnitten)."""
     from shapely.geometry import LineString as LS
-    r = M["patch_durchmesser"] / 2
+    rx, ry = M["patch_breite"] / 2, M["patch_hoehe"] / 2
     t = np.linspace(0, 2 * math.pi, 181)
-    kreis = np.stack([mitte[0] + r * np.cos(t), mitte[1] + r * np.sin(t)], axis=-1)
+    kreis = np.stack([mitte[0] + rx * np.cos(t), mitte[1] + ry * np.sin(t)], axis=-1)
     if abbild is not None:
         kreis = np.array([abbild(p) for p in kreis])
     teil = LS(kreis).intersection(T.poly().buffer(0.02))
@@ -389,6 +390,32 @@ def patch_markieren(T, mitte, abbild=None):
         T.innen.append(("stepp", np.array([m - (0.6, 0), m + (0.6, 0)])))
         T.innen.append(("stepp", np.array([m - (0, 0.6), m + (0, 0.6)])))
         text(T, (m[0], m[1] - 1.0), "Ellbogen-Patch", 0.55)
+
+
+def pdf_einzelteil(T, pfad, titel, kopf="Grundschnitt Jacke · Gr. L · slim"):
+    """Ein Teil allein auf einer A4-Seite (1:1) mit 5-cm-Kontrollquadrat."""
+    from reportlab.lib.units import cm
+    from reportlab.pdfgen import canvas
+    PW, PH = 21.0, 29.7
+    el, w, h = auf_null(teil_elemente(T)[0])
+    x0, y0 = (PW - w) / 2, 3.2
+    el = verschieben(el, (x0, y0))
+    q0 = np.array([(PW - 5) / 2, y0 + h + 2.0])
+    el.append(("quadrat", q0 + np.array([(0, 0), (5, 0), (5, 5), (0, 5), (0, 0)], float)))
+    el.append(("text", q0 + (2.5, 2.8), "5 × 5 cm", 0.6, "middle", 0, "bold"))
+    el.append(("text", q0 + (2.5, 6.0), "nach dem Druck nachmessen", 0.45, "middle", 0, "normal"))
+    c = canvas.Canvas(pfad, pagesize=(PW * cm, PH * cm))
+    c.setTitle(f"{kopf} – {titel}")
+    c.setFont("Helvetica-Bold", 14)
+    c.drawString(1.5 * cm, (PH - 1.6) * cm, f"{kopf} · {titel}")
+    c.setFont("Helvetica", 9)
+    c.drawString(1.5 * cm, (PH - 2.3) * cm, "Mit 100 % / „Tatsächliche Größe“ drucken, dann das Kontrollquadrat nachmessen (5 × 5 cm).")
+    pdf_zeichnen(c, el, PH)
+    c.setFont("Helvetica", 7.5)
+    c.drawString(1.5 * cm, 1.0 * cm, "Durchgezogen = Schnittkante, gestrichelt = Nahtlinie. "
+                 "Aus Leder/Wildleder ohne Einschlag direkt auf der gestrichelten Linie zuschneiden.")
+    c.showPage()
+    c.save()
 
 
 def taschenbeutel():
@@ -1179,7 +1206,9 @@ def bauen(variante="dreiteilig"):
             "Vorschub am Ärmelsaum": round(p["vorschub"], 1),
             **({"Vordere Ärmelnaht (beide Teile)": round(laenge(AV.k("Vordere Ärmelnaht")), 1)} if drei else {}),
         })
-    kontrolle["Ellbogen-Patch Ø fertig / Zuschnitt"] = f"{zahl(M['patch_durchmesser'])} / {zahl(M['patch_durchmesser'] + 2 * M['patch_nz'])}"
+    kontrolle["Ellbogen-Patch fertig / Zuschnitt"] = (
+        f"{zahl(M['patch_breite'])} × {zahl(M['patch_hoehe'])} / "
+        f"{zahl(M['patch_breite'] + 2 * M['patch_nz'])} × {zahl(M['patch_hoehe'] + 2 * M['patch_nz'])}")
     kontrolle["Halsloch gesamt (für Kragen)"] = round(2 * (laenge(V.k("Halsloch")) + laenge(R.k("Halsloch"))), 1)
     return teile, kontrolle
 
@@ -1801,6 +1830,7 @@ def main():
         pdf_gross(elemente, W, H, basis + "_A0.pdf", titel)
         n, n_einzel, gross = pdf_a4_kleben(teile, basis + "_A4.pdf", kontrolle, titel)
         print(f"  A4: {n} Seiten, davon {n_einzel} Einzelblätter; gekachelt: " + ", ".join(f"{a} {b}" for a, b in gross))
+        pdf_einzelteil(ellbogen_patch(), os.path.join(HERE, "ellbogen_patch_A4.pdf"), "Ellbogen-Patch oval")
         for papier in ("A1", "A2"):
             nb, nges, gross = pdf_bogen_teile(teile, basis + f"_{papier}.pdf", papier, titel)
             print(f"  {papier}: {nges} Bögen, davon {nb} ohne Kleben" + (f"; gekachelt: {', '.join(gross)}" if gross else ""))
