@@ -1,0 +1,18 @@
+{
+  "_anleitung": "Werte an der eigenen Maschine messen (Bauanleitung Stufe 1, Abschnitt 4), hier eintragen, 'gemessen' auf true setzen und 'node tools/stufe1-zeichnungen.mjs' ausführen. Längen in mm, Kräfte in N.",
+  "gemessen": false,
+  "A1_typenschild": "Zoje A6000 – Typ, Seriennummer und Nadelsystem vom Typenschild abschreiben",
+  "A2_handrad_durchmesser": 80,
+  "A3_handrad_ebene_mitte_durchmesser": 40,
+  "A4_handradachse_ueber_tisch": 190,
+  "A5_kniehebelweg_fuer_8mm_fusshub": 25,
+  "A6_kniehebelkraft_N": 60,
+  "A7_druckpunkt_unter_tischunterseite": 60,
+  "A8_sollwertgeber_weg_vor": 15,
+  "A8_sollwertgeber_weg_zurueck": 8,
+  "A8_sollwertgeber_kraft_N": 15,
+  "A9_tischplattendicke": 40,
+  "A10_stichlaenge": 2.5,
+  "servohebel_radius": 20,
+  "mutter_m10x125_schluesselweite": 17
+}

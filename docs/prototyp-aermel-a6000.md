@@ -184,13 +184,17 @@ funktionieren. Ob die Mechanik es erreicht, zeigt erst der Prototyp.
 
 Jede Stufe hat ein messbares Ziel. Erst wenn es erreicht ist, geht es weiter.
 
+**Stufe 1 ist vollständig ausgearbeitet:** [stufe1-bauanleitung.md](stufe1-bauanleitung.md) mit
+Aufmaß, Teileliste, Werkstattzeichnungen Z1–Z6, Schaltplan mit Pinbelegung, Pneumatikplan,
+Prüfprogramm für den Teensy und Montagefolge M0–M9 mit Prüfungen.
+
 | Stufe | Inhalt | Ziel / Abnahme | Aufwand (grob) | Kosten bis hier |
 |---|---|---|---|---|
-| **1** | Maschine vom Rechner starten, stoppen, Drehzahl vorgeben; Drehgeber; Fußlüftung | 83 Stiche gerade auf Probestreifen, Stichzahl exakt, Stopp Nadel unten | 1–2 Wochenenden | 330–700 € |
-| **2** | Gleitfläche, Träger, Körperportal; Armlochnaht **ohne Ärmel** | Naht auf der Sollinie: Ø ≤ 0,5 mm, max. ≤ 1,5 mm | 4–6 Wochenenden | 1 350–2 900 € |
+| **1** | Maschine vom Rechner starten, stoppen, Drehzahl vorgeben; Drehgeber; Fußlüftung | 83 Stiche gerade auf Probestreifen, Stichzahl exakt, Stopp Nadel unten | 2 Wochenenden | 520–1 060 € |
+| **2** | Gleitfläche, Träger, Körperportal; Armlochnaht **ohne Ärmel** | Naht auf der Sollinie: Ø ≤ 0,5 mm, max. ≤ 1,5 mm | 4–6 Wochenenden | 1 540–3 280 € |
 | **3a** | Trennblech, Platte und Finger; Ablauf **von Hand am Handrad** | Ärmel folgt der Platte ohne Schlupf, Finger laufen frei am Fuß vorbei | 2 Wochenenden | wie Stufe 3 |
-| **3** | Ärmelzuführung angetrieben; Ärmel von Hand aufgelegt | 83/83 Stiche durch beide Lagen, Mehrweite 2–4 %, Ärmelnaht max. ≤ 2 mm | 3–5 Wochenenden | 1 850–4 100 € |
-| **4** | Kamera-Lagekorrektur, Kantensensor | wie Stufe 3, mit ± 5 mm / ± 3° verlegtem Ärmel | 2–3 Wochenenden | 1 900–4 200 € |
+| **3** | Ärmelzuführung angetrieben; Ärmel von Hand aufgelegt | 83/83 Stiche durch beide Lagen, Mehrweite 2–4 %, Ärmelnaht max. ≤ 2 mm | 3–5 Wochenenden | 2 030–4 460 € |
+| **4** | Kamera-Lagekorrektur, Kantensensor | wie Stufe 3, mit ± 5 mm / ± 3° verlegtem Ärmel | 2–3 Wochenenden | 2 080–4 570 € |
 | **5** | Versuchsreihe 20 Stück, Protokoll, Vergleich mit der Simulation | Streuung der Kennwerte; Liste der Abweichungen | 1–2 Wochenenden | – |
 
 Stufe 3a ist neu. Sie prüft die beiden größten Risiken (K1 und K6) mit wenig Aufwand, bevor
@@ -212,6 +216,7 @@ Ordner [`prototyp/`](../prototyp):
 | `bahn_aermel.csv` | je Stich: Körperpose, Ärmelpose, Griffpunkt, Anlenkpunkt, Verhältnis, Zahl der hochgeklappten Finger | Sollwerte der Steuerung |
 | `kennwerte.json` | Nahtlängen, Mehrweite, Wege, Abstände, Klappzeitpunkte | Parameter |
 | `einkaufsliste.csv` | alle Kaufteile | Bestellung |
+| `stufe1/` | Aufmaß, Werkstattzeichnungen Z1–Z6, STL-Dateien und Kennwerte der Stufe 1 | [stufe1-bauanleitung.md](stufe1-bauanleitung.md) |
 
 **Koordinaten** (Draufsicht, Ursprung = Einstichpunkt):
 - X nach rechts (zum Ständer), Y nach hinten (Transportrichtung).
@@ -266,11 +271,12 @@ Ordner [`prototyp/`](../prototyp):
 
 ### 6.2 Fußlüftung
 - Unter dem Tisch sitzt das Kniehebelgestänge (Hub bis 13 mm am Fuß).
-- Ein **Pneumatikzylinder Ø 25 mm, Hub 30 mm** drückt über einen Hebel auf die Kniehebelwelle.
-  Ansteuerung über ein 5/2-Wegeventil 24 V, beide Anschlüsse mit Abluftdrossel.
-- Hub mit einer Anschlagschraube so begrenzen, dass der Fuß **8 mm** hebt.
-- Vorher mit einer Federwaage messen, welche Kraft der Kniehebel braucht. Der Zylinder liefert
-  bei 4 bar rund 190 N.
+- Ein **Pneumatikzylinder Ø 25 mm, Hub 30 mm** drückt über ein Druckstück auf die
+  Kniehebelplatte. Ansteuerung über ein 5/2-Wegeventil 24 V, beide Anschlüsse mit Abluftdrossel.
+- Der volle Zylinderhub entspricht **8 mm** Fußhub: Der Halter wird in seinen Langlöchern so
+  verschoben, dass das ausgefahrene Druckstück den Fuß genau 8 mm hebt.
+- Vorher mit einer Kofferwaage messen, welche Kraft der Kniehebel braucht. Der Zylinder liefert
+  bei 2 bar 98 N, bei 4 bar 196 N. Einzelheiten: [Stufe 1, Schritt M7](stufe1-bauanleitung.md).
 
 ### 6.3 Start, Stopp, Drehzahl vom Rechner
 Das Pedal ist ein Sollwertgeber: Ruhe, vor = nähen, zurück = Fuß heben bzw. Faden abschneiden.
@@ -278,6 +284,8 @@ Das Pedal ist ein Sollwertgeber: Ruhe, vor = nähen, zurück = Fuß heben bzw. F
 - **Stufe 1, ohne Eingriff in die Elektrik:** Ein kräftiges Modellbau-Servo bewegt das
   Originalpedal über eine Schubstange. Drei Stellungen einlernen: Ruhe, Nähen bei der am
   Bedienfeld eingestellten Höchstdrehzahl, Stopp. Die Drehzahl begrenzt das Bedienfeld.
+  Ausgeführt: Servo am Hebel des Sollwertgebers über eine Koppelstange, Zeichnungen Z5 und Z6
+  in der [Bauanleitung Stufe 1](stufe1-bauanleitung.md).
 - **Stufe 2, Sollwert elektrisch nachbilden** (nur Kleinspannungsseite):
   1. Steckverbindung Pedal ↔ Steuerkasten finden.
   2. Mit dem Multimeter Versorgung, Masse und Signal bestimmen.
@@ -508,36 +516,39 @@ Schritterzeugung, braucht aber Einarbeitung in die Konfiguration.
 
 ## 13. Einkauf
 
-Die vollständige Liste mit 80 Positionen, Spezifikationen und Richtpreisen steht in
+Die vollständige Liste mit 98 Positionen, Spezifikationen und Richtpreisen steht in
 [prototyp-einkaufsliste.md](prototyp-einkaufsliste.md), als Tabelle in
 `prototyp/einkaufsliste.csv`.
 
 | Gruppe | Pflichtteile |
 |---|---|
 | A – Nähmaschine: Zubehör und Verbrauch | 58–115 € |
-| B – Maschinenanbau: Fußlüftung, Pedal, Drehgeber | 135–324 € |
+| B – Maschinenanbau: Fußlüftung, Pedal, Drehgeber | 188–431 € |
 | C – Gleitfläche und Gestell | 237–438 € |
 | D – Werkstückträger und Kalibrierplatte | 74–141 € |
 | E – Körperportal | 491–1 126 € |
 | F – Ärmelzuführung | 456–1 097 € |
 | G – Trennblech | 23–52 € |
-| H – Steuerung und Elektrik | 281–607 € |
+| H – Steuerung und Elektrik | 383–820 € |
 | I – Pneumatik-Versorgung | 36–65 € |
-| J – Messen, Einrichten, Stufe 4 | 103–226 € |
-| **Gesamt** | **1 894–4 190 €** |
+| J – Messen, Einrichten, Stufe 4 | 131–281 € |
+| **Gesamt** | **2 077–4 565 €** |
 
-Optionale Teile (Kompressor, Laserzuschnitte, Zustimmtaster, Laser-Distanzsensor) kommen mit
-328–733 € hinzu. Die Preise sind Schätzungen. Die untere Grenze gilt für Importware vom
-Marktplatz, die obere für Markenware vom Fachhandel.
+Optionale Teile (Kompressor, Multimeter, Laserzuschnitte, Zustimmtaster, Laser-Distanzsensor)
+kommen mit 348–773 € hinzu. Die Preise sind Schätzungen. Die untere Grenze gilt für Importware
+vom Marktplatz, die obere für Markenware vom Fachhandel.
 
 **Reihenfolge der Bestellung:** Die Spalte „ab Stufe“ erlaubt, schrittweise zu kaufen. Für
-Stufe 1 genügen 330–700 €. Die Antriebe der Zuführung (Gruppe F) erst nach Stufe 3a bestellen.
+Stufe 1 genügen 517–1 062 €; die Teileliste steht in der
+[Bauanleitung Stufe 1](stufe1-bauanleitung.md). Die Antriebe der Zuführung (Gruppe F) erst nach
+Stufe 3a bestellen.
 
 ---
 
 ## 14. Inbetriebnahme Schritt für Schritt
 
-**Stufe 1**
+**Stufe 1** – ausführlich mit Prüfwerten in der [Bauanleitung Stufe 1](stufe1-bauanleitung.md),
+Schritte M0–M9:
 1. Maschine nach 6.1 einstellen, Probenähte auf zwei Lagen Jersey. Stichlänge über 20 Stiche
    messen.
 2. Fußlüftung anbauen, Fußhub auf 8 mm einstellen.
@@ -601,7 +612,7 @@ das Modell nachgeschärft werden: Reibwerte, Fußbremse, Biegesteifigkeit des Je
 - Beim Einrichten alle Achsen auf ≤ 20 mm/s begrenzen.
 - Hände nie im Bereich von Nadel und Fuß, solange die Steuerung aktiv ist. Ein Zustimmtaster
   hilft bei den Testläufen.
-- Pneumatik mit dem Druckregler auf das Nötige begrenzen (Fußlüftung 3–4 bar).
+- Pneumatik mit dem Druckregler auf das Nötige begrenzen (Fußlüftung nach Kennwerten, meist 2–3 bar).
 - Für einen Prototyp im Eigengebrauch reicht diese Grundabsicherung. Wird die Anlage von
   Dritten bedient oder weitergegeben, gelten Maschinenrichtlinie bzw. Maschinenverordnung mit
   Risikobeurteilung und Schutzeinrichtungen.

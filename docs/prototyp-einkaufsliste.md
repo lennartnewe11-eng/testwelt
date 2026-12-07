@@ -11,25 +11,25 @@ Zur Bauanleitung [prototyp-aermel-a6000.md](prototyp-aermel-a6000.md). Dieselbe 
 | Gruppe | Pflichtteile | optionale Teile |
 |---|---|---|
 | A – Nähmaschine: Zubehör und Verbrauch | 58–115 € | 15–35 € |
-| B – Maschinenanbau: Fußlüftung, Pedal, Drehgeber | 135–324 € | 3–8 € |
+| B – Maschinenanbau: Fußlüftung, Pedal, Drehgeber | 188–431 € | 3–8 € |
 | C – Gleitfläche und Gestell | 237–438 € | – |
 | D – Werkstückträger und Kalibrierplatte | 74–141 € | 30–70 € |
 | E – Körperportal X-Y-C-Z | 491–1.126 € | – |
 | F – Ärmelzuführung X-Y-θ-Z mit Platte und Klappfingern | 456–1.097 € | – |
 | G – Trennblech | 23–52 € | 25–60 € |
-| H – Steuerung und Elektrik | 281–607 € | 35–80 € |
+| H – Steuerung und Elektrik | 383–820 € | 35–80 € |
 | I – Pneumatik-Versorgung | 36–65 € | 110–220 € |
-| J – Messen, Einrichten, Stufe 4 (Kamera, Sensor) | 103–226 € | 110–260 € |
-| **Gesamt** | **1.894–4.190 €** | 328–733 € |
+| J – Messen, Einrichten, Stufe 4 (Kamera, Sensor) | 131–281 € | 130–300 € |
+| **Gesamt** | **2.077–4.565 €** | 348–773 € |
 
 ### Nach Ausbaustufe (Pflichtteile, aufsummiert)
 
 | bis einschließlich | zusätzlich nötig | Summe bis hier |
 |---|---|---|
-| Stufe 1 | 327–701 € | 327–701 € |
-| Stufe 2 | 1.028–2.206 € | 1.355–2.906 € |
-| Stufe 3 | 492–1.179 € | 1.847–4.085 € |
-| Stufe 4 | 47–105 € | 1.894–4.190 € |
+| Stufe 1 | 517–1.062 € | 517–1.062 € |
+| Stufe 2 | 1.027–2.223 € | 1.544–3.284 € |
+| Stufe 3 | 486–1.176 € | 2.030–4.460 € |
+| Stufe 4 | 47–105 € | 2.077–4.565 € |
 
 ## A – Nähmaschine: Zubehör und Verbrauch
 
@@ -42,7 +42,7 @@ Bezug: Nähmaschinen-Fachhandel.
 | A3 | Maschinennadeln Kugelspitze | wie oben, Nm 75, 10 Stück | 1 | 4–8 € | 1 | Ausweichstärke |
 | A4 | Nähgarn | Polyester-Umspinnzwirn Nm 120 (Tex 25), Kone 5 000 m, Farbe kontrastierend | 2 | 6–14 € | 1 | Ober- und Unterfaden; Kontrastfarbe erleichtert das Messen |
 | A5 | Spulen | passend zum Greifer der A6000 (Standard-Steppstichspule Alu) | 5 | 0,50–1,50 € | 1 |  |
-| A6 | Single Jersey | 95 % CO / 5 % EL, ≈ 180 g/m², 150 cm breit | 3 | 9–15 € | 2 | Meterware; reicht für rund 25 Körper und Ärmel |
+| A6 | Single Jersey | 95 % CO / 5 % EL, ≈ 180 g/m², 150 cm breit | 3 | 9–15 € | 1 | Meterware; reicht für rund 25 Körper und Ärmel |
 | A7 | Sprühstärke | Bügelhilfe/Sprühstärke 400 ml | 1 | 3–6 € | 3 | gegen das Einrollen der Schnittkanten |
 | A8 | Transporteur und Stichplatte fein *(optional)* | Ausführung für leichte Stoffe passend zur A6000 | 1 | 15–35 € | 3 | nur wenn der Standard-Transporteur den Jersey markiert |
 
@@ -52,16 +52,22 @@ Bezug: Pneumatik- und Elektronik-Versand.
 
 | Pos. | Teil | Spezifikation | Menge | Stückpreis | ab Stufe | Hinweis |
 |---|---|---|---|---|---|---|
-| B1 | Pneumatikzylinder Fußlüftung | doppeltwirkend, Ø 25 mm, Hub 30 mm, ISO 6432 oder Kompaktbauform, mit Gabelkopf und Schwenkbefestigung | 1 | 18–40 € | 1 | wirkt auf das Kniehebelgestänge; Hub per Anschlag auf 8 mm Fußhub begrenzen |
-| B2 | 5/2-Wegeventil | 24 V DC, G1/8, monostabil mit Federrückstellung, mit Stecker | 3 | 12–25 € | 1 | Fußlüftung, Z-Hub Portal, Z-Hub Zuführung |
-| B3 | Drosselrückschlagventil | G1/8 auf Schlauch 6 mm, Abluftdrosselung | 6 | 3–6 € | 1 | je Zylinder zwei: sanftes Aufsetzen |
-| B4 | Stellantrieb für das Pedal (Stufe 1) | Modellbau-Servo ≥ 35 kg·cm, Metallgetriebe (z. B. DS3235), mit Servohebel aus Alu | 1 | 18–30 € | 1 | bewegt das Originalpedal; kein Eingriff in die Elektrik |
-| B5 | Gestänge Pedal | Gewindestange M4 200 mm, 2 Kugelgelenkköpfe M4, Winkel | 1 | 6–12 € | 1 |  |
-| B6 | Drehgeber inkremental | 600 Impulse/U mit Nullimpuls (A, B, Z), 5–24 V, Welle Ø 6 mm (z. B. Bauart E6B2-CWZ) | 1 | 20–95 € | 1 | koaxial am Handrad; unempfindlich gegen das Magnetfeld des Direktantriebs |
-| B7 | Wellenkupplung | flexibel (Balg oder Klauen), 6 × 6 mm | 1 | 4–10 € | 1 | Handrad-Adapter ↔ Drehgeber |
-| B8 | Halter Drehgeber | Alu-Winkel 50 × 50 × 4, 150 mm, oder 3D-Druck | 1 | 3–6 € | 1 |  |
-| B9 | Magnetischer Winkelsensor *(optional)* | AS5600-Modul mit diametralem Magnet 6 × 2,5 mm | 1 | 3–8 € | 1 | billige Alternative zum Drehgeber; erst bei laufendem Motor auf Störungen prüfen |
-| B10 | Pedal-Sollwert elektrisch (Stufe 2) | DAC MCP4725 (Breakout), Operationsverstärker MCP6002, Signalrelais 5 V 2 Wechsler, Lochrasterplatine | 1 | 12–20 € | 2 | erst nach dem Ausmessen des Pedalsteckers; Umschalter Pedal/Rechner vorsehen |
+| B1 | Pneumatikzylinder Fußlüftung | doppeltwirkend, ISO 6432, Ø 25 mm, Hub 30 mm, Kolbenstange M10×1,25, Befestigungsgewinde M22×1,5 mit Mutter, Anschlüsse G1/8 | 1 | 18–40 € | 1 | drückt auf die Kniehebelplatte; Befestigung im Halterwinkel Z1 |
+| B2 | 5/2-Wegeventil | 24 V DC, G1/8, monostabil mit Federrückstellung, mit Leitungsdose und LED | 1 | 12–25 € | 1 | Fußlüftung |
+| B3 | 5/2-Wegeventil | wie oben | 1 | 12–25 € | 2 | Z-Hub Portal |
+| B4 | 5/2-Wegeventil | wie oben | 1 | 12–25 € | 3 | Z-Hub Zuführung |
+| B5 | Drosselrückschlagventil | G1/8 auf Schlauch 6 mm, Abluftdrosselung | 2 | 3–6 € | 1 | Fußlüftung: beide Zylinderanschlüsse |
+| B6 | Drosselrückschlagventil | wie oben | 4 | 3–6 € | 2 | Z-Zylinder Portal und Zuführung |
+| B7 | Schalldämpfer | Sinterbronze G1/8 | 2 | 1,50–4 € | 1 | Entlüftungen 3 und 5 des Ventils Fußlüftung |
+| B8 | Stellantrieb für das Pedal (Stufe 1) | Modellbau-Servo ≥ 35 kg·cm, Metallgetriebe (z. B. DS3235), mit Servohebel aus Alu | 1 | 18–30 € | 1 | bewegt das Originalpedal; kein Eingriff in die Elektrik |
+| B9 | Gestänge Pedal | Gewindestange M4 Edelstahl 200 mm, 2 Kugelgelenkköpfe M4 (Winkelgelenk DIN 71802), 2 Muttern M4 | 1 | 6–12 € | 1 | Koppelstange Servo ↔ Sollwertgeber |
+| B10 | Drehgeber inkremental | 600 Impulse/U mit Nullimpuls (A, B, Z), NPN-Ausgang offener Kollektor, 5–24 V, Welle Ø 6 mm, Gehäuse Ø 40 mm (Bauart E6B2-CWZ6C), Kabel 2 m | 1 | 20–95 € | 1 | koaxial am Handrad; unempfindlich gegen das Magnetfeld des Direktantriebs |
+| B11 | Wellenkupplung | flexibel (Balg oder Klauen), 6 × 6 mm | 1 | 4–10 € | 1 | Handrad-Adapter ↔ Drehgeber |
+| B12 | Halbzeuge Anbauteile Stufe 1 | Alu-Winkel 100 × 60 × 6 (100 mm), Alu-Winkel 60 × 60 × 5 (150 mm), Alu-Flach 60 × 6 (250 mm), Kantholz 40 × 40 (500 mm) | 1 | 20–40 € | 1 | für die Zeichnungen Z1, Z4a, Z4b, Z5 |
+| B13 | Kleinteile Anbauteile Stufe 1 | Zylinderstift Ø 6 m6 × 30; 2 Muttern M10×1,25 (SW 17); 2 Muttern M22×1,5; 3M VHB 4910 (Rolle 19 mm oder Pad); 2K-Epoxidkleber; Gummiplatte 2 mm | 1 | 18–35 € | 1 | Handrad-Adapter Z3, Druckstück Z2, Zylinderbefestigung Z1 |
+| B14 | Schraubensortiment | Holzschrauben 6 × 30, 5 × 30, 3 × 12 (je 20); Zylinderschrauben M3 × 6, M4 × 16, M5 × 12 mit Scheiben und Stoppmuttern; Abstandshalter 5 mm; Kabelbinder, Klebesockel | 1 | 15–30 € | 1 |  |
+| B15 | Magnetischer Winkelsensor *(optional)* | AS5600-Modul mit diametralem Magnet 6 × 2,5 mm | 1 | 3–8 € | 1 | billige Alternative zum Drehgeber; erst bei laufendem Motor auf Störungen prüfen |
+| B16 | Pedal-Sollwert elektrisch (Stufe 2) | DAC MCP4725 (Breakout), Operationsverstärker MCP6002, Signalrelais 5 V 2 Wechsler, Lochrasterplatine | 1 | 12–20 € | 2 | erst nach dem Ausmessen des Pedalsteckers; Umschalter Pedal/Rechner vorsehen |
 
 ## C – Gleitfläche und Gestell
 
@@ -118,7 +124,7 @@ Bezug: CNC-Zubehör, Modellbau, 3D-Druck.
 | F4 | Führungszylinder Z | Ø 12–16 mm, Hub 30 mm | 1 | 18–40 € | 3 | senkt die Platte auf das Trennblech |
 | F5 | Ausleger | Alu-Rechteckrohr 50 × 30 × 3 mm, 600 mm | 1 | 8–16 € | 3 | biegesteif: an der Spitze ≤ 0,2 mm Durchbiegung |
 | F6 | Grundplatte | Alu 5 mm, 260 × 160 mm (Kontur nach aermelplatte.svg) oder 3D-Druck PETG 6 mm | 1 | 8–30 € | 3 |  |
-| F7 | Filament | PETG 1,75 mm, 1 kg | 1 | 18–28 € | 3 | Klappfinger, Servohalter, Adapter |
+| F7 | Filament | PETG 1,75 mm, 1 kg | 1 | 18–28 € | 1 | Stufe 1: Handrad-Adapter und Zentrierlehre; später Klappfinger |
 | F8 | Mikroservo | 9–13 g, Metallgetriebe (Bauart MG90S), 180° | 12 | 3–6 € | 3 | 11 Klappfinger + 1 Reserve |
 | F9 | Servotreiber | PCA9685, 16 Kanäle, I²C | 1 | 5–12 € | 3 |  |
 | F10 | Netzteil Servos | 5 V / 10 A | 1 | 10–20 € | 3 | eigene Versorgung, nicht aus dem Teensy |
@@ -146,16 +152,25 @@ Bezug: Elektronik-Versand, Elektro-Großhandel.
 | H1 | Mikrocontroller | Teensy 4.1 mit Stiftleisten | 1 | 35–45 € | 1 | Echtzeit: Drehgeber, Schritterzeugung, Abläufe |
 | H2 | Klemmenplatine | Schraubklemmen-Adapter für Teensy 4.1 | 1 | 10–22 € | 1 |  |
 | H3 | Pegelwandler Ausgänge | 74HCT245 oder fertige 8-Kanal-Platine 3,3 V → 5 V | 3 | 2–8 € | 2 | Teensy liefert 3,3 V, die Treibereingänge brauchen 5 V |
-| H4 | Optokoppler-Eingangsplatine | 8 Kanäle, 24 V → 3,3 V | 2 | 6–14 € | 1 | Drehgeber, Näherungsschalter, Taster; Teensy ist nicht 5-V-fest |
-| H5 | MOSFET-Schaltplatine | 4 Kanäle, 24 V, mit Optokoppler und Freilaufdiode | 1 | 6–12 € | 1 | Ventile |
-| H6 | Netzteil 48 V | 48 V / 10 A (≈ 480 W), Schaltnetzteil im Gehäuse | 1 | 40–90 € | 2 | Schrittmotoren |
-| H7 | Netzteil 24 V | 24 V / 5 A (≈ 120 W) | 1 | 18–35 € | 1 | Ventile, Sensoren |
-| H8 | Not-Aus-Taster | Pilztaster rot/gelb, 2 Öffner, im Aufbaugehäuse | 1 | 10–20 € | 1 |  |
-| H9 | Sicherheitsrelais | Not-Aus-Schaltgerät 24 V, zweikanalig (z. B. Bauart PNOZ X oder gleichwertig) | 1 | 50–150 € | 2 | schaltet Treiber-Freigabe und Pedal-Sollwert ab |
-| H10 | Zustimmtaster *(optional)* | dreistufig, 2 Schließer | 1 | 35–80 € | 2 | für das Einrichten mit den Händen in Maschinennähe |
-| H11 | Montageplatte und Hutschiene | Stahlblech 400 × 500 mm, Hutschiene 1 m, Verdrahtungskanal 2 m, 30 Reihenklemmen, Leitungsschutzschalter C6 | 1 | 45–90 € | 2 |  |
-| H12 | Leitungen und Stecker | Steuerleitung geschirmt 4 × 0,5 mm² 15 m, Litze 0,5 mm² 5 Farben, Aderendhülsen, 8 Rundstecker 4-polig | 1 | 40–70 € | 2 |  |
-| H13 | Bedientaster | Leuchttaster grün/rot/gelb 22 mm | 3 | 3–7 € | 1 | Start, Stopp, Quittieren |
+| H4 | Optokoppler-Eingangsplatine | 8 Kanäle, 24 V → 3,3 V | 2 | 6–14 € | 2 | Näherungsschalter ab Stufe 2 (der Drehgeber braucht sie nicht: zu langsam für 10 kHz) |
+| H5 | Bauteile Eingangsbeschaltung | Widerstände 2,2 kΩ (5×), 15 kΩ, 1,5 kΩ und 220 Ω (je 2), Kondensator 100 nF Keramik (5×), Lochrasterplatine 160 × 100, Schraubklemmen RM 5,08 (10×), Stiftleisten | 1 | 6–12 € | 1 | R1–R6, C1–C4 laut Schaltplan |
+| H6 | USB-Kabel | USB-A auf Micro-USB, 2 m, Datenkabel | 1 | 4–8 € | 1 | PC ↔ Teensy |
+| H7 | DC/DC-Abwärtswandler | 24 V → 6,0 V einstellbar, ≥ 8 A (Bauart XL4016), mit Anzeige | 1 | 8–16 € | 1 | Versorgung des Pedal-Servos |
+| H8 | Sicherungshalter mit Feinsicherungen | Hutschienen-Sicherungshalter 5 × 20 (2×), Feinsicherungen T4A und T5A | 1 | 8–15 € | 1 | 24-V-Kreis und Servokreis |
+| H9 | MOSFET-Schaltplatine | 4 Kanäle, Eingang 3–20 V mit Optokoppler, Last 5–36 V, mit Freilaufdiode | 1 | 6–12 € | 1 | Ventil Fußlüftung, Leuchten der Taster |
+| H10 | Netzteil 48 V | 48 V / 10 A (≈ 480 W), Schaltnetzteil im Gehäuse | 1 | 40–90 € | 2 | Schrittmotoren |
+| H11 | Netzteil 24 V | Tischnetzteil 24 V / 5 A (≈ 120 W) mit Kaltgerätekabel und Hohlstecker 5,5/2,5; Hohlbuchse mit Schraubklemmen | 1 | 20–40 € | 1 | keine offenen Netzanschlüsse im Eigenbau |
+| H12 | Not-Aus-Vorschaltgerät | Not-Aus-Schalter für Steckdose (Zwischenstecker oder Wandgehäuse) mit Nullspannungsauslösung / Wiederanlaufsperre, 230 V, 16 A | 1 | 30–70 € | 1 | Stufe 1: trennt Nähmaschine und Netzteile vom Netz |
+| H13 | Steckdosenleiste | 4-fach, ohne Schalter, 1,5 m | 1 | 6–12 € | 1 | hinter dem Not-Aus-Vorschaltgerät |
+| H14 | Not-Aus-Taster | Pilztaster rot/gelb, 2 Öffner, im Aufbaugehäuse | 1 | 10–20 € | 2 | ab Stufe 2 am Sicherheitsrelais |
+| H15 | Sicherheitsrelais | Not-Aus-Schaltgerät 24 V, zweikanalig (z. B. Bauart PNOZ X oder gleichwertig) | 1 | 50–150 € | 2 | schaltet Treiber-Freigabe und Pedal-Sollwert ab |
+| H16 | Zustimmtaster *(optional)* | dreistufig, 2 Schließer | 1 | 35–80 € | 2 | für das Einrichten mit den Händen in Maschinennähe |
+| H17 | Montageplatte Stufe 1 | Multiplexplatte 12 mm 400 × 300, Hutschiene 0,5 m, 12 Reihenklemmen 2,5 mm² mit Brücken, Verdrahtungskanal 1 m | 1 | 20–40 € | 1 | Elektronik der Stufe 1 |
+| H18 | Schaltschrankausbau ab Stufe 2 | Stahlblech 400 × 500 mm, Hutschiene 1 m, Verdrahtungskanal 2 m, 20 Reihenklemmen, Leitungsschutzschalter C6 | 1 | 35–70 € | 2 |  |
+| H19 | Leitungen Stufe 1 | Steuerleitung LiYY 8 × 0,25 mm² 3 m (Tastergehäuse); Litze 0,5 mm² rot/blau/schwarz/weiß/grün/orange je 5 m; Litze 1,0 mm² rot/blau je 3 m; Aderendhülsen-Sortiment mit Zange; Schrumpfschlauch | 1 | 30–55 € | 1 | Leitungsliste W1–W6 in der Bauanleitung Stufe 1 |
+| H20 | Leitungen und Stecker ab Stufe 2 | Steuerleitung geschirmt 4 × 0,5 mm² 15 m, 8 Rundstecker 4-polig | 1 | 30–55 € | 2 |  |
+| H21 | Bedientaster | Leuchttaster 22 mm, LED 24 V: grün mit Schließer, rot mit Öffner, gelb mit Schließer | 3 | 3–7 € | 1 | Start, Stopp, Quittieren |
+| H22 | Tastergehäuse | Leergehäuse für 3 Befehlsgeräte 22 mm, Kabelverschraubung M20 | 1 | 8–15 € | 1 |  |
 
 ## I – Pneumatik-Versorgung
 
@@ -175,11 +190,14 @@ Bezug: Werkzeughandel, Elektronik-Versand.
 |---|---|---|---|---|---|---|
 | J1 | Messuhr mit Magnetstativ | Ablesung 0,01 mm, Messweg 10 mm | 1 | 25–45 € | 1 | Vorschubverlauf, Spiel und Wiederholgenauigkeit der Achsen |
 | J2 | Fühlerlehre und Stahlmaßstab | Fühlerlehre 0,05–1 mm; Stahlmaßstab 300 mm; Messschieber | 1 | 15–40 € | 1 | falls nicht vorhanden |
-| J3 | Markierstift selbstlöschend | Trickmarker für Textil | 2 | 3–6 € | 2 | Sollinie und Passzeichen |
-| J4 | Linienlaser | Kreuzlinien-Lasermodul 650 nm, 5 mW, fokussierbar, 5 V | 2 | 5–12 € | 3 | zeigt beim Auflegen von Hand die Sollage des Ärmels |
-| J5 | USB-Kamera | 1080p, manueller Fokus, Objektiv 6–8 mm | 1 | 35–80 € | 4 | Lagekorrektur des Ärmels |
-| J6 | LED-Leuchtplatte | A4, dimmbar | 1 | 12–25 € | 4 | Durchlicht für die Konturerkennung |
-| J7 | Laser-Distanzsensor *(optional)* | Triangulation, Messbereich ≈ 30 ± 5 mm, Auflösung ≤ 0,05 mm, Analog- oder IO-Link-Ausgang | 1 | 110–260 € | 4 | Kantensensor über die 0,6-mm-Stufe (gleiche Stofffarbe) |
+| J3 | Multimeter *(optional)* | mit Durchgangsprüfer, Gleichspannung 200 mV–600 V | 1 | 20–40 € | 1 | falls nicht vorhanden |
+| J4 | Kofferwaage | digital, bis 40 kg | 1 | 8–15 € | 1 | Kraft am Kniehebel und am Sollwertgeber messen |
+| J5 | Handreibahle und Stufenbohrer | Handreibahle Ø 6 H7; Stufenbohrer HSS 4–32 mm | 1 | 20–40 € | 1 | Bohrung im Handrad-Adapter; Langlöcher in Z1 |
+| J6 | Markierstift selbstlöschend | Trickmarker für Textil | 2 | 3–6 € | 2 | Sollinie und Passzeichen |
+| J7 | Linienlaser | Kreuzlinien-Lasermodul 650 nm, 5 mW, fokussierbar, 5 V | 2 | 5–12 € | 3 | zeigt beim Auflegen von Hand die Sollage des Ärmels |
+| J8 | USB-Kamera | 1080p, manueller Fokus, Objektiv 6–8 mm | 1 | 35–80 € | 4 | Lagekorrektur des Ärmels |
+| J9 | LED-Leuchtplatte | A4, dimmbar | 1 | 12–25 € | 4 | Durchlicht für die Konturerkennung |
+| J10 | Laser-Distanzsensor *(optional)* | Triangulation, Messbereich ≈ 30 ± 5 mm, Auflösung ≤ 0,05 mm, Analog- oder IO-Link-Ausgang | 1 | 110–260 € | 4 | Kantensensor über die 0,6-mm-Stufe (gleiche Stofffarbe) |
 
 ## Selbst anzufertigen (kein Kauf)
 
@@ -189,6 +207,5 @@ Bezug: Werkzeughandel, Elektronik-Versand.
 | Kalibrierplatte | `prototyp/kalibrierplatte.svg` | wie Träger, Löcher Ø 1,5 mm bohren |
 | Trennblech | `prototyp/trennblech.svg` | Blechschere, Kanten polieren |
 | Grundplatte und 11 Klappfinger | `prototyp/aermelplatte.svg` | Alu sägen bzw. 3D-Druck |
-| Handrad-Adapter für den Drehgeber | nach Maß am Handrad | 3D-Druck oder Drehteil |
-| Hebel der Fußlüftung | nach Maß am Kniehebelgestänge | Alu-Flach 30 × 6 mm |
+| Anbauteile Stufe 1 (Z1–Z6) | `prototyp/stufe1/`, aus dem Aufmaß erzeugt | Alu sägen/bohren, 3D-Druck (STL) – siehe [stufe1-bauanleitung.md](stufe1-bauanleitung.md) |
 | Zuschnitte Körper und Ärmel | `prototyp/schnittteile.svg` | 1:1 drucken, zuschneiden |

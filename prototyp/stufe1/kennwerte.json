@@ -1,0 +1,38 @@
+{
+  "stand": "2026-12-07",
+  "aufmass_gemessen": false,
+  "z1": {
+    "schenkel_hoehe": 100,
+    "langloch_mitte_von": 45,
+    "langloch_mitte_bis": 75
+  },
+  "fusslueftung": {
+    "zylinder": "ISO 6432 Ø 25 Hub 30",
+    "spalt_in_ruhe_mm": 5,
+    "druck_bar": 2,
+    "kraft_bei_druck_N": 98,
+    "kniehebelkraft_N": 60
+  },
+  "handrad_adapter": {
+    "flansch_d": 40,
+    "lehre_aussen_d": 88,
+    "lehre_tasche_d": 80.4
+  },
+  "geberplatte": {
+    "laenge": 205,
+    "bohrung_mitte_von_unten": 180
+  },
+  "pedal_servo": {
+    "hebelradius": 20,
+    "winkel_vor_grad": 48.6,
+    "winkel_zurueck_grad": 23.6,
+    "us_je_grad_180": 11.1,
+    "us_vor_schaetzung": 2039,
+    "us_zurueck_schaetzung": 1238,
+    "moment_bedarf_Nm": 0.3
+  },
+  "abnahme": {
+    "stiche_20_laenge_mm": 50
+  },
+  "warnungen": []
+}

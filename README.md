@@ -41,13 +41,21 @@ Wie man darauf aufbauend ein komplettes T-Shirt automatisiert, beschreibt
 Bauanleitung für einen ersten Prototyp „Ärmel einsetzen“ an einer Zoje A6000 (Flachbett-Steppstich,
 nur Untertransport): [docs/prototyp-aermel-a6000.md](docs/prototyp-aermel-a6000.md), mit acht
 Abbildungen, einer Bewertung der kritischen Punkte und einer
-[Einkaufsliste](docs/prototyp-einkaufsliste.md) mit 80 Positionen.
+[Einkaufsliste](docs/prototyp-einkaufsliste.md) mit 98 Positionen.
+
+**Stufe 1 im Detail:** [docs/stufe1-bauanleitung.md](docs/stufe1-bauanleitung.md) – Aufmaß an der
+eigenen Maschine, Werkstattzeichnungen der Anbauteile (Z1–Z6, 1:1 als Bohrschablone, STL für den
+3D-Druck), Schaltplan mit Pinbelegung, Pneumatikplan, Prüfprogramm für den Teensy 4.1
+(`firmware/stufe1_pruefprogramm/`, mit Rechnertest gegen eine nachgebildete Maschine) und die
+Montagefolge M0–M9 mit Prüfwerten.
 
 | Skript | erzeugt |
 |---|---|
 | `node tools/prototyp-export.mjs` | Zeichnungen 1:1 (Schnittteile, Träger, Kalibrierplatte, Trennblech, Ärmelplatte), Bahntabelle, Kennwerte in `prototyp/`; maßstäbliche Abbildungen |
 | `node tools/prototyp-skizzen.mjs` | Prinzipskizzen in `docs/bilder/prototyp/` |
 | `node tools/einkaufsliste.mjs` | `prototyp/einkaufsliste.csv` und `docs/prototyp-einkaufsliste.md` |
+| `node tools/stufe1-zeichnungen.mjs` | aus `prototyp/stufe1/aufmass.json`: Zeichnungen Z1–Z6, STL-Dateien, Kennwerte in `prototyp/stufe1/`; Abbildungen in `docs/bilder/stufe1/` |
+| `firmware/stufe1_pruefprogramm/hosttest/run.sh` | Rechnertest des Prüfprogramms (g++) |
 
 ## Produktionsstraße
 
@@ -200,5 +208,7 @@ src/line/                  Produktionsstraße: Schnittteile, Schnittbild, ereign
 src/ui/                    Bedienung, Diagramm, Modellbeschreibung, Linienbedienung
 tests/                     Validierung, Szenario-Lauf, Linientests, Halsbündchen
 tools/                     Fertigungsunterlagen, Abbildungen und Einkaufsliste für den Prototyp (→ prototyp/, docs/bilder/)
+firmware/                  Prüfprogramm Stufe 1 für den Teensy 4.1, mit Rechnertest (hosttest/)
+prototyp/stufe1/           Aufmaß, Werkstattzeichnungen, STL und Kennwerte der Stufe 1
 scripts/build-single.mjs   Ein-Datei-Version
 ```
