@@ -19,7 +19,7 @@ span.x{display:inline-block}
 </body></html>`;
 (async()=>{
   const b = await chromium.launch(); const p = await b.newPage();
-  for (const [name,bg] of [['weiss','#ffffff'],['gelb','#F5C400']]) {
+  for (const [name,bg] of [['weiss','#ffffff'],['gelb','#F5C400'],['transparent','transparent']]) {
     await p.setContent(page(bg)); await p.evaluate(()=>document.fonts.ready);
     await p.evaluate(()=>{
       const mm = 96/25.4, target = 277*mm;              // 10 mm Rand links/rechts
