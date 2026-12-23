@@ -171,8 +171,8 @@ const pixelD = [
   ['pixel-verlauf-dither', 'Pixel-Verlauf', 'w', 'Boden für Szenen'], ['pixel-konfetti', 'Pixel-Konfetti', 'w', 'Hintergrund'],
   ['pixel-vorlage-instagram', 'Instagram „Bereit?"', 'w', '1080 × 1080'], ['pixel-vorlage-story', 'Story „Neue Quest"', 'w', '1080 × 1920'],
 ];
-const edelLogos = [["logo-edel-1-gaming-farbig", "Gaming", "w", "Steuerkreuz, dessen obere Taste abhebt."], ["logo-edel-1-gaming-negativ", "Gaming, negativ", "w", "Auf Waldgrün."], ["logo-edel-2-arbeit-farbig", "Arbeit", "w", "Schraubenschlüssel und Mensch mit erhobenen Armen in einem Zeichen."], ["logo-edel-2-arbeit-negativ", "Arbeit, negativ", "w", "Auf Dunkelgrün."], ["logo-edel-3-mensch-farbig", "Mensch", "w", "Ein Punkt macht das V zur jubelnden Figur."], ["logo-edel-3-mensch-negativ", "Mensch, negativ", "w", "Auf Beere."]];
-const edelIcons = [["logo-edel-1-gaming-icon", "Icon Gaming", "w", "Profilbild, App-Icon."], ["logo-edel-2-arbeit-icon", "Icon Arbeit", "w", "Profilbild, App-Icon."], ["logo-edel-3-mensch-icon", "Icon Mensch", "w", "Profilbild, App-Icon."]];
+const edelLogos = [["logo-edel-1-gaming-farbig", "Gaming", "w", "Steuerkreuz, dessen obere Taste abhebt."], ["logo-edel-1-gaming-negativ", "Gaming, negativ", "w", "Auf Waldgrün."], ["logo-edel-2-arbeit-farbig", "Arbeit", "w", "Schraubenschlüssel und Mensch mit erhobenen Armen in einem Zeichen."], ["logo-edel-2-arbeit-negativ", "Arbeit, negativ", "w", "Auf Dunkelgrün."], ["logo-edel-3-kontakt-farbig", "Kontakte", "w", "Zwei Seiten verbinden sich, ihr Treffpunkt steigt auf: Netz und Pfeil in einem."], ["logo-edel-3-kontakt-negativ", "Kontakte, negativ", "w", "Auf Beere."]];
+const edelIcons = [["logo-edel-1-gaming-icon", "Icon Gaming", "w", "Profilbild, App-Icon."], ["logo-edel-2-arbeit-icon", "Icon Arbeit", "w", "Profilbild, App-Icon."], ["logo-edel-3-kontakt-icon", "Icon Kontakte", "w", "Profilbild, App-Icon."]];
 const children = [
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1600, after: 600 }, children: [img('logo-gestapelt-farbig', 420, 400)] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [new TextRun({ text: 'Logo und Design-Elemente', font: FONT, size: 48, bold: true, color: DEEP })] }),
@@ -201,8 +201,8 @@ const children = [
   br(),
   HAND('Logo'), H1('Logo-Varianten'), grid(logos, 2, 118),
   br(),
-  HAND('Drei Richtungen'), H1('Gaming, Arbeit, Mensch'),
-  P('Reduzierte Logos in der Formensprache von #zusammenwedemark: halbfette Open Sans, zwei Farben, klare Kanten.', { r: { size: 19, color: DARKG } }),
+  HAND('Drei Richtungen'), H1('Gaming, Arbeit, Kontakte'),
+  P('Reduzierte Logos in der Formensprache von #zusammenwedemark: halbfette Open Sans, wenige Farben, klare Kanten.', { r: { size: 19, color: DARKG } }),
   grid(edelLogos, 2, 130), grid(edelIcons, 3, 120),
   br(),
   HAND('Zum Einfügen'), H1('Sticker, Badges und Handschrift'), grid(elemente, 2, 135),
