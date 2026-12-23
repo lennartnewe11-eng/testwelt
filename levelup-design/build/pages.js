@@ -112,6 +112,7 @@ const flaechen = [
   ['treppen-ecke-bunt', 'Treppen-Ecke bunt', 'p', 'rechte untere Ecke'],
 ];
 const vorlagen = [
+  ['post-logo-abstimmung', 'Instagram-Post: Logo-Abstimmung', 'w', '1080 × 1350'],
   ['vorlage-instagram-beitrag', 'Instagram-Beitrag', 'w', '1080 × 1080'],
   ['vorlage-instagram-story', 'Instagram-Story', 'w', '1080 × 1920'],
   ['vorlage-plakat', 'Plakat', 'w', 'Hochformat DIN A'],
@@ -171,8 +172,8 @@ const pixelD = [
   ['pixel-verlauf-dither', 'Pixel-Verlauf', 'w', 'Boden für Szenen'], ['pixel-konfetti', 'Pixel-Konfetti', 'w', 'Hintergrund'],
   ['pixel-vorlage-instagram', 'Instagram „Bereit?"', 'w', '1080 × 1080'], ['pixel-vorlage-story', 'Story „Neue Quest"', 'w', '1080 × 1920'],
 ];
-const edelLogos = [["logo-edel-1-gaming-farbig", "Gaming", "w", "Steuerkreuz, dessen obere Taste abhebt."], ["logo-edel-1-gaming-negativ", "Gaming, negativ", "w", "Auf Waldgrün."], ["logo-edel-2-arbeit-farbig", "Arbeit", "w", "Schraubenschlüssel und Mensch mit erhobenen Armen in einem Zeichen."], ["logo-edel-2-arbeit-negativ", "Arbeit, negativ", "w", "Auf Dunkelgrün."], ["logo-edel-3-kontakt-farbig", "Kontakte", "w", "Zwei Seiten verbinden sich, ihr Treffpunkt steigt auf: Netz und Pfeil in einem."], ["logo-edel-3-kontakt-negativ", "Kontakte, negativ", "w", "Auf Beere."]];
-const edelIcons = [["logo-edel-1-gaming-icon", "Icon Gaming", "w", "Profilbild, App-Icon."], ["logo-edel-2-arbeit-icon", "Icon Arbeit", "w", "Profilbild, App-Icon."], ["logo-edel-3-kontakt-icon", "Icon Kontakte", "w", "Profilbild, App-Icon."]];
+const edelLogos = [["logo-edel-1-gaming-farbig", "Gaming", "w", "Steuerkreuz, dessen obere Taste abhebt."], ["logo-edel-1-gaming-negativ", "Gaming, negativ", "w", "Auf Waldgrün."], ["logo-edel-2-arbeit-farbig", "Arbeit", "w", "Schraubenschlüssel und Mensch mit erhobenen Armen in einem Zeichen."], ["logo-edel-2-arbeit-negativ", "Arbeit, negativ", "w", "Auf Dunkelgrün."]];
+const edelIcons = [["logo-edel-1-gaming-icon", "Icon Gaming", "w", "Profilbild, App-Icon."], ["logo-edel-2-arbeit-icon", "Icon Arbeit", "w", "Profilbild, App-Icon."]];
 const children = [
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1600, after: 600 }, children: [img('logo-gestapelt-farbig', 420, 400)] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [new TextRun({ text: 'Logo und Design-Elemente', font: FONT, size: 48, bold: true, color: DEEP })] }),
@@ -201,9 +202,9 @@ const children = [
   br(),
   HAND('Logo'), H1('Logo-Varianten'), grid(logos, 2, 118),
   br(),
-  HAND('Drei Richtungen'), H1('Gaming, Arbeit, Kontakte'),
+  HAND('Zwei Richtungen'), H1('Gaming und Arbeit'),
   P('Reduzierte Logos in der Formensprache von #zusammenwedemark: halbfette Open Sans, wenige Farben, klare Kanten.', { r: { size: 19, color: DARKG } }),
-  grid(edelLogos, 2, 130), grid(edelIcons, 3, 120),
+  grid(edelLogos, 2, 130), grid(edelIcons, 2, 120),
   br(),
   HAND('Zum Einfügen'), H1('Sticker, Badges und Handschrift'), grid(elemente, 2, 135),
   br(),
@@ -211,7 +212,7 @@ const children = [
   br(),
   HAND('Flächen'), H1('Muster und Treppen-Ecken'), grid(flaechen, 2, 170),
   br(),
-  HAND('Vorlagen'), H1('Social Media, Plakat und Web'), grid(vorlagen, 2, 330),
+  HAND('Vorlagen'), H1('Social Media, Plakat und Web'), grid(vorlagen, 2, 222),
   br(),
   HAND('Pixel & Game'), H1('Pixel-Logo und Signet'),
   P('Retro-Variante für Social Media und alles, was Jugendliche ansprechen soll. Tipp: Pixelgrafik beim Vergrößern in Pages als PDF einsetzen, dann bleibt jede Kante scharf.', { r: { size: 19, color: DARKG } }),
