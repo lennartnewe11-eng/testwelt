@@ -40,12 +40,8 @@ logos.forEach(([f, [bx0, by0, bx1, by1]], i) => {
   b += `<g transform="translate(${x + cw / 2 - k * (bx0 + bx1) / 2} ${y + 196 - k * (by0 + by1) / 2}) scale(${k})">${inhalt(f)}</g>`;
 });
 
-// Absender links, Aufforderung rechts
 // Vereinslogo in der Anordnung der Vereins-Posts: Zeichen und Schriftzug gleich breit untereinander
 const teile = fs.readFileSync(path.join(__dirname, 'assets', 'zusammenwedemark-logo.svg'), 'utf8').match(/<(?:path|polygon)[^>]*\/>/g);
 const lb = 148, z = lb / 185.1, t = lb / 361.28;
 b += `<g fill-rule="evenodd"><g transform="translate(${M - 176.1 * z} 1118) scale(${z})">${teile.slice(0, 3).join('')}</g><g transform="translate(${M} ${1118 + 200.6 * z + 9 - 220 * t}) scale(${t})">${teile.slice(3).join('')}</g></g>`;
-const p1 = 'Schreib 1, 2, 3 oder 4', p2 = 'in die Kommentare', ps = 35, pw = tw('os700', p1, ps) + 84, px = W - M - pw, py = 1146;
-const pille = c => `<rect x="${px}" y="${py}" width="${pw}" height="120" rx="60" fill="${c}"/>`;
-b += weich(pille('#000'), 8) + pille(C.forest) + T('os700', p1, W - M - 42, py + 53, ps, C.white, { anchor: 'end' }) + T('os800', p2, W - M - 42, py + 95, ps, C.gold, { anchor: 'end' });
 fs.writeFileSync(path.join(DIR, 'post-logo-abstimmung.svg'), svg(W, H, b));
