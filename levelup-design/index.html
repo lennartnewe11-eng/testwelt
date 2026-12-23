@@ -83,7 +83,7 @@ footer{font-size:14px;color:var(--muted)}
       <dl class="facts">
         <dt>Messe</dt><dd>Do, 4. März 2027</dd>
         <dt>Ort</dt><dd>Schulzentrum Mellendorf, CampusW</dd>
-        <dt>Dateien</dt><dd>105 Motive, je als SVG, PNG und PDF</dd>
+        <dt>Dateien</dt><dd>117 Motive, je als SVG, PNG und PDF</dd>
       </dl>
     </div>
   </div>
@@ -124,6 +124,13 @@ footer{font-size:14px;color:var(--muted)}
   <h2>Logo-Varianten</h2>
   <p class="lead">Querformat für Briefköpfe, Webseiten und Banner; gestapelt für quadratische Flächen, Roll-ups und Plakate. Die Schrift ist in Pfade umgewandelt, die Dateien brauchen also keine installierte Schrift.</p>
   <div class="gal wide" id="g-logo"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <p class="hand">Alternativen</p>
+  <h2>Sechs neue Logo-Konzepte</h2>
+  <p class="lead">Gleiche Palette von #zusammenwedemark, aber jeweils mit anderem Schwerpunkt: mehr Gold, ein Türkis-Akzent, die Handschrift der Website oder ein Emblem. Jedes Konzept gibt es farbig und negativ.</p>
+  <div class="gal wide" id="g-alt"></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -264,6 +271,8 @@ document.getElementById('g-logo').innerHTML=logo.map(tile(false)).join('');
 document.getElementById('g-el').innerHTML=el.map(tile(false)).join('');
 document.getElementById('g-bg').innerHTML=bg.map(tile(false)).join('');
 document.getElementById('g-tpl').innerHTML=tpl.map(tile(true)).join('');
+const alt=[["logo-alt-1-stufen-farbig", "Stufen-Badge", "c", "Drei Stufen im Waldgrün-Quadrat, goldenes Ausrufezeichen. Stark als App-Icon und Profilbild."], ["logo-alt-1-stufen-negativ", "Stufen-Badge, negativ", "w", "Variante für dunkle Flächen"], ["logo-alt-2-monogramm-farbig", "Monogramm L↑", "c", "Ein „L\", dessen Strich zum Pfeil nach oben wird, im zw-Grün #449911. Kompakt für Stempel und Buttons."], ["logo-alt-2-monogramm-negativ", "Monogramm L↑, negativ", "w", "Variante für dunkle Flächen"], ["logo-alt-3-sprechblase-farbig", "Sprechblase", "c", "„up!\" in einer Sprechblase: Gespräche statt Prospektstapel. Türkiser Punkt als Akzent aus dem Farbstreifen."], ["logo-alt-3-sprechblase-negativ", "Sprechblase, negativ", "w", "Variante für dunkle Flächen"], ["logo-alt-4-handschrift-farbig", "Handschrift", "c", "„up!\" in Caveat wie die Zeilen auf zusammenwedemark.de, goldener Schwung nach oben. Am persönlichsten."], ["logo-alt-4-handschrift-negativ", "Handschrift, negativ", "w", "Variante für dunkle Flächen"], ["logo-alt-5-emblem-farbig", "Emblem", "c", "Runder Stempel mit Umschrift. Für Aufkleber, Merch und Social Media; Variante in Gold."], ["logo-alt-5-emblem-gold", "Emblem, Gold", "c", "Gold-Variante, auch auf Fotos"], ["logo-alt-6-pegel-farbig", "Level-Meter", "c", "Ansteigende Pegel-Anzeige in Grüntönen, letzte Stufe gold. Klar und ruhig für Briefe und Web."], ["logo-alt-6-pegel-negativ", "Level-Meter, negativ", "w", "Variante für dunkle Flächen"]];
+document.getElementById('g-alt').innerHTML=alt.map(tile(false)).join('');
 const px1=[
   ['pixel-logo-hell','Pixel-Logo hell','c','Game-Variante des Logos'],
   ['pixel-logo-dunkel','Pixel-Logo dunkel','w','auf Waldgrün'],
