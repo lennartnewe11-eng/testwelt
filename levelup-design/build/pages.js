@@ -171,8 +171,8 @@ const pixelD = [
   ['pixel-verlauf-dither', 'Pixel-Verlauf', 'w', 'Boden für Szenen'], ['pixel-konfetti', 'Pixel-Konfetti', 'w', 'Hintergrund'],
   ['pixel-vorlage-instagram', 'Instagram „Bereit?"', 'w', '1080 × 1080'], ['pixel-vorlage-story', 'Story „Neue Quest"', 'w', '1080 × 1920'],
 ];
-const neueLogos = [["logo-neu-1-gaming-hell", "Gaming", "w", "Controller mit Spieltitel. Für Social Media, Sticker und T-Shirts."], ["logo-neu-1-gaming-dunkel", "Gaming, dunkel", "w", "Mit weißer Kontur für dunkle Flächen."], ["logo-neu-2-arbeit-hell", "Arbeit", "w", "Wasserwaage, auf Englisch „level“. Für Betriebe, Banner und Plakate."], ["logo-neu-2-arbeit-dunkel", "Arbeit, dunkel", "w", "Variante für dunkle Flächen."], ["logo-neu-3-mensch-hell", "Mensch", "w", "Das V springt als jubelnde Figur aus der Reihe."], ["logo-neu-3-mensch-dunkel", "Mensch, auf Beere", "w", "Variante auf farbiger Fläche."]];
-const altLogos = [["logo-alt-1-stufen-farbig", "Stufen-Badge", "p", "Drei Stufen im Waldgrün-Quadrat, goldenes Ausrufezeichen. Stark als App-Icon und Profilbild."], ["logo-alt-1-stufen-negativ", "Stufen-Badge, negativ", "w", "Variante für dunkle Flächen"], ["logo-alt-2-monogramm-farbig", "Monogramm L↑", "p", "Ein „L\", dessen Strich zum Pfeil nach oben wird, im zw-Grün #449911. Kompakt für Stempel und Buttons."], ["logo-alt-2-monogramm-negativ", "Monogramm L↑, negativ", "w", "Variante für dunkle Flächen"], ["logo-alt-3-sprechblase-farbig", "Sprechblase", "p", "„up!\" in einer Sprechblase: Gespräche statt Prospektstapel. Türkiser Punkt als Akzent aus dem Farbstreifen."], ["logo-alt-3-sprechblase-negativ", "Sprechblase, negativ", "w", "Variante für dunkle Flächen"], ["logo-alt-4-handschrift-farbig", "Handschrift", "p", "„up!\" in Caveat wie die Zeilen auf zusammenwedemark.de, goldener Schwung nach oben. Am persönlichsten."], ["logo-alt-4-handschrift-negativ", "Handschrift, negativ", "w", "Variante für dunkle Flächen"], ["logo-alt-5-emblem-farbig", "Emblem", "p", "Runder Stempel mit Umschrift. Für Aufkleber, Merch und Social Media; Variante in Gold."], ["logo-alt-5-emblem-gold", "Emblem, Gold", "p", "Gold-Variante, auch auf Fotos"], ["logo-alt-6-pegel-farbig", "Level-Meter", "p", "Ansteigende Pegel-Anzeige in Grüntönen, letzte Stufe gold. Klar und ruhig für Briefe und Web."], ["logo-alt-6-pegel-negativ", "Level-Meter, negativ", "w", "Variante für dunkle Flächen"]];
+const edelLogos = [["logo-edel-1-gaming-farbig", "Gaming", "w", "Steuerkreuz, dessen obere Taste abhebt."], ["logo-edel-1-gaming-negativ", "Gaming, negativ", "w", "Auf Waldgrün."], ["logo-edel-2-arbeit-farbig", "Arbeit", "w", "Schraubenschlüssel und Mensch mit erhobenen Armen in einem Zeichen."], ["logo-edel-2-arbeit-negativ", "Arbeit, negativ", "w", "Auf Dunkelgrün."], ["logo-edel-3-mensch-farbig", "Mensch", "w", "Ein Punkt macht das V zur jubelnden Figur."], ["logo-edel-3-mensch-negativ", "Mensch, negativ", "w", "Auf Beere."]];
+const edelIcons = [["logo-edel-1-gaming-icon", "Icon Gaming", "w", "Profilbild, App-Icon."], ["logo-edel-2-arbeit-icon", "Icon Arbeit", "w", "Profilbild, App-Icon."], ["logo-edel-3-mensch-icon", "Icon Mensch", "w", "Profilbild, App-Icon."]];
 const children = [
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1600, after: 600 }, children: [img('logo-gestapelt-farbig', 420, 400)] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [new TextRun({ text: 'Logo und Design-Elemente', font: FONT, size: 48, bold: true, color: DEEP })] }),
@@ -202,12 +202,8 @@ const children = [
   HAND('Logo'), H1('Logo-Varianten'), grid(logos, 2, 118),
   br(),
   HAND('Drei Richtungen'), H1('Gaming, Arbeit, Mensch'),
-  P('Drei eigenständige Logos mit jeweils eigener Schrift, Form und Leitfarbe.', { r: { size: 19, color: DARKG } }),
-  grid(neueLogos, 2, 170),
-  br(),
-  HAND('Alternativen'), H1('Weitere Logo-Konzepte'),
-  P('Gleiche Palette, anderer Schwerpunkt: Stufen-Badge, Monogramm, Sprechblase, Handschrift, Emblem und Level-Meter.', { r: { size: 19, color: DARKG } }),
-  grid(altLogos, 2, 140),
+  P('Reduzierte Logos in der Formensprache von #zusammenwedemark: halbfette Open Sans, zwei Farben, klare Kanten.', { r: { size: 19, color: DARKG } }),
+  grid(edelLogos, 2, 130), grid(edelIcons, 3, 120),
   br(),
   HAND('Zum Einfügen'), H1('Sticker, Badges und Handschrift'), grid(elemente, 2, 135),
   br(),

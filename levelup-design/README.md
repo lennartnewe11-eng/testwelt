@@ -6,7 +6,7 @@ Logo und Gestaltungselemente für **LEVELup!**, die Ausbildungsmesse der Wedemar
 - `index.html` – Markenblatt mit allen Varianten, Farben, Schriften und Regeln
 - `svg/` – alle Motive als Vektordatei (Schrift in Pfade umgewandelt, keine Schrift nötig)
 - `png/` – dieselben Motive als PNG, transparent wo kein Hintergrund vorgesehen ist
-- `build/` – Skripte, die alles erzeugen (`alt.js` für die alternativen Logo-Konzepte, `neu.js` für Gaming/Arbeit/Mensch, `pixel.js` für die Pixel-/Game-Elemente)
+- `build/` – Skripte, die alles erzeugen (`alt.js` für die alternativen Logo-Konzepte, `edel.js` für die drei reduzierten Logos Gaming/Arbeit/Mensch, `neu.js` für deren frühere Comic-Fassung, `pixel.js` für die Pixel-/Game-Elemente)
 - `export/` – Word-Datei für Pages/Word, Vektor-PDFs und das komplette ZIP-Paket
 
 ## Idee

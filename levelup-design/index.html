@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LEVELup! Markenblatt</title>
-<meta name="claude:search" content="Markenblatt für die Ausbildungsmesse LEVELup!: Logo, alternative Logo-Konzepte, Farbpalette, Schriften, Sticker, Infografiken, Pixel-Icons im Retro-Spiel-Look und Vorlagen für Social Media und Plakat. Jedes Motiv lässt sich als SVG oder PNG öffnen. Ein Styleguide bzw. Brand Book in Grüntönen.">
+<meta name="claude:search" content="Markenblatt für die Ausbildungsmesse LEVELup!: Logo, drei reduzierte Logo-Richtungen, Farbpalette, Schriften, Sticker, Infografiken, Pixel-Icons im Retro-Spiel-Look und Vorlagen für Social Media und Plakat. Jedes Motiv lässt sich als SVG oder PNG öffnen. Ein Styleguide bzw. Brand Book in Grüntönen.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -91,7 +91,7 @@ footer{font-size:14px;color:var(--muted)}
       <dl class="facts">
         <dt>Messe</dt><dd>Do, 4. März 2027</dd>
         <dt>Ort</dt><dd>Schulzentrum Mellendorf, CampusW</dd>
-        <dt>Dateien</dt><dd>123 Motive, je als SVG, PNG und PDF</dd>
+        <dt>Dateien</dt><dd>114 Motive, je als SVG, PNG und PDF</dd>
       </dl>
     </div>
   </div>
@@ -137,15 +137,8 @@ footer{font-size:14px;color:var(--muted)}
 <section class="band"><div class="wrap">
   <p class="hand">Drei Richtungen</p>
   <h2>Gaming, Arbeit, Mensch</h2>
-  <p class="lead">Drei eigenständige Logos mit jeweils eigener Schrift, Form und Leitfarbe: ein Controller in Blau, eine Wasserwaage in Gold und eine springende Figur in Beere. Alle Hauptfarben stammen aus der Palette von #zusammenwedemark.</p>
-  <div class="gal wide" id="g-neu"></div>
-</div></section>
-
-<section class="band"><div class="wrap">
-  <p class="hand">Alternativen</p>
-  <h2>Sechs weitere Logo-Konzepte</h2>
-  <p class="lead">Gleiche Palette von #zusammenwedemark, aber jeweils mit anderem Schwerpunkt: mehr Gold, ein Türkis-Akzent, die Handschrift der Website oder ein Emblem. Jedes Konzept gibt es farbig und negativ.</p>
-  <div class="gal wide" id="g-alt"></div>
+  <p class="lead">Drei reduzierte Logos in der Formensprache von #zusammenwedemark: halbfette Open Sans, zwei Farben, klare Kanten. Ein Steuerkreuz, dessen obere Taste abhebt. Ein Schraubenschlüssel, der zugleich ein Mensch ist. Und ein V, das durch einen Punkt zur jubelnden Figur wird.</p>
+  <div class="gal wide" id="g-edel"></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -286,10 +279,8 @@ document.getElementById('g-logo').innerHTML=logo.map(tile(false)).join('');
 document.getElementById('g-el').innerHTML=el.map(tile(false)).join('');
 document.getElementById('g-bg').innerHTML=bg.map(tile(false)).join('');
 document.getElementById('g-tpl').innerHTML=tpl.map(tile(true)).join('');
-const neu=[["logo-neu-1-gaming-hell", "Gaming", "w", "Controller mit Spieltitel. Für Social Media, Sticker und T-Shirts."], ["logo-neu-1-gaming-dunkel", "Gaming, dunkel", "w", "Mit weißer Kontur für dunkle Flächen."], ["logo-neu-2-arbeit-hell", "Arbeit", "w", "Wasserwaage, auf Englisch „level“. Für Betriebe, Banner und Plakate."], ["logo-neu-2-arbeit-dunkel", "Arbeit, dunkel", "w", "Variante für dunkle Flächen."], ["logo-neu-3-mensch-hell", "Mensch", "w", "Das V springt als jubelnde Figur aus der Reihe."], ["logo-neu-3-mensch-dunkel", "Mensch, auf Beere", "w", "Variante auf farbiger Fläche."]];
-document.getElementById('g-neu').innerHTML=neu.map(tile(true)).join('');
-const alt=[["logo-alt-1-stufen-farbig", "Stufen-Badge", "c", "Drei Stufen im Waldgrün-Quadrat, goldenes Ausrufezeichen. Stark als App-Icon und Profilbild."], ["logo-alt-1-stufen-negativ", "Stufen-Badge, negativ", "w", "Variante für dunkle Flächen"], ["logo-alt-2-monogramm-farbig", "Monogramm L↑", "c", "Ein „L\", dessen Strich zum Pfeil nach oben wird, im zw-Grün #449911. Kompakt für Stempel und Buttons."], ["logo-alt-2-monogramm-negativ", "Monogramm L↑, negativ", "w", "Variante für dunkle Flächen"], ["logo-alt-3-sprechblase-farbig", "Sprechblase", "c", "„up!\" in einer Sprechblase: Gespräche statt Prospektstapel. Türkiser Punkt als Akzent aus dem Farbstreifen."], ["logo-alt-3-sprechblase-negativ", "Sprechblase, negativ", "w", "Variante für dunkle Flächen"], ["logo-alt-4-handschrift-farbig", "Handschrift", "c", "„up!\" in Caveat wie die Zeilen auf zusammenwedemark.de, goldener Schwung nach oben. Am persönlichsten."], ["logo-alt-4-handschrift-negativ", "Handschrift, negativ", "w", "Variante für dunkle Flächen"], ["logo-alt-5-emblem-farbig", "Emblem", "c", "Runder Stempel mit Umschrift. Für Aufkleber, Merch und Social Media; Variante in Gold."], ["logo-alt-5-emblem-gold", "Emblem, Gold", "c", "Gold-Variante, auch auf Fotos"], ["logo-alt-6-pegel-farbig", "Level-Meter", "c", "Ansteigende Pegel-Anzeige in Grüntönen, letzte Stufe gold. Klar und ruhig für Briefe und Web."], ["logo-alt-6-pegel-negativ", "Level-Meter, negativ", "w", "Variante für dunkle Flächen"]];
-document.getElementById('g-alt').innerHTML=alt.map(tile(false)).join('');
+const edel=[["logo-edel-1-gaming-farbig", "Gaming", "w", "Steuerkreuz, dessen obere Taste abhebt."], ["logo-edel-1-gaming-negativ", "Gaming, negativ", "w", "Auf Waldgrün."], ["logo-edel-2-arbeit-farbig", "Arbeit", "w", "Schraubenschlüssel und Mensch mit erhobenen Armen in einem Zeichen."], ["logo-edel-2-arbeit-negativ", "Arbeit, negativ", "w", "Auf Dunkelgrün."], ["logo-edel-3-mensch-farbig", "Mensch", "w", "Ein Punkt macht das V zur jubelnden Figur."], ["logo-edel-3-mensch-negativ", "Mensch, negativ", "w", "Auf Beere."], ["logo-edel-1-gaming-icon", "Icon Gaming", "w", "Profilbild, App-Icon."], ["logo-edel-2-arbeit-icon", "Icon Arbeit", "w", "Profilbild, App-Icon."], ["logo-edel-3-mensch-icon", "Icon Mensch", "w", "Profilbild, App-Icon."]];
+document.getElementById('g-edel').innerHTML=edel.map(tile(false)).join('');
 const px1=[
   ['pixel-logo-hell','Pixel-Logo hell','c','Game-Variante des Logos'],
   ['pixel-logo-dunkel','Pixel-Logo dunkel','w','auf Waldgrün'],

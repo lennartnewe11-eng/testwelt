@@ -3,7 +3,7 @@
   "private": true,
   "description": "Erzeugt Logo und Design-Elemente für LEVELup! als SVG/PNG",
   "scripts": {
-    "build": "node build.js && node alt.js && node neu.js && node pixel.js && node render.js && node pdf.js && node pages.js"
+    "build": "node build.js && node alt.js && node neu.js && node edel.js && node pixel.js && node render.js && node pdf.js && node pages.js"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "5.3.1",
