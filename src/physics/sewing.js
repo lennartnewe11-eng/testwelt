@@ -16,6 +16,9 @@
 //    misst die Lage der Ärmelkante, eine Führungsrolle verschiebt die Lage quer (P-Regler,
 //    begrenzt durch Reibung), ein Trennblech entkoppelt die Lagen vor dem Fuß. Der
 //    Obertransport schiebt die obere Lage um die Mehrweite schneller (Differentialtransport).
+//  • Rahmentransport (frameFeed): Transporteur ausgebaut, wie bei CNC-Schablonennähmaschinen.
+//    Allein der Träger bewegt das Teil, und zwar bei Nadel oben. Ein Hüpferfuß (Ring) drückt den
+//    Stoff nur an, solange die Nadel im Stoff ist; dazwischen berührt er ihn nicht.
 
 import { BoxCollider } from './colliders.js';
 import { SOLIDS } from './materials.js';
@@ -45,6 +48,9 @@ export class SewingMachine {
     this.threadTension = 1.2;           // Fadenspannung [N]
     this.seamLinks = [];                // Fadenzug entlang der Naht
     this.deviations = [];               // Abstand Einstich ↔ Sollbahn [m]
+    this.frameFeed = false;             // Rahmentransport statt Transporteur
+    this.feedError = 0;                 // Störgröße: relativer Fehler der Stichlänge des Transporteurs
+    this.plyShift = 0;                  // Störgröße: Lagenverschiebung, um die der Fuß die obere Lage zurückhält
     this.follow = null;                 // Starrkörperbewegung des geführten Teils (Kurvennaht)
     this.foot = new BoxCollider({ name: 'Nähfuß', center: [needle[0], needle[1] + this.footLift + 0.004, needle[2]], half: [this.half[0], 0.004, this.half[1]], material: 'stahl', kinematic: true, visual: false });
     this.footY = needle[1] + this.footLift;
@@ -221,6 +227,7 @@ export class SewingMachine {
     const vf = this.feedVelocity();
     const fx = this.feedDir[0] * vf * dt, fz = this.feedDir[2] * vf * dt;
     const needleIn = (this.sewing && this.phase < 0.45) || this.needleDown;
+    if (this.frameFeed) { this._solveFrameFeed(groups, stack, needleIn); this._finishStitch(groups, dt); return; }
     const muFoot = (SOLIDS[this.footMaterial]?.frictionFactor ?? 1);
     let below = null, yBase = this.needle[1];
     for (let k = 0; k < groups.length; k++) {
@@ -243,12 +250,13 @@ export class SewingMachine {
           mu = this.dogMu;
           if (this.follow && vf > 0) { const d = this.follow(pp[i], pp[i + 2]); tx = d[0]; tz = d[1]; }
           else { tx = fx; tz = fz; }
+          tx *= 1 + this.feedError; tz *= 1 + this.feedError;
         }
         else if ((this.edge?.on || this.feeder?.on) && k === groups.length - 1 && this.topFeed !== false) {
           // Obertransport (Laufzahn) treibt die obere Lage mit Mehrweitenverhältnis
           const r = this.topFeedRatio();
           tx = below[0] * r; tz = below[1] * r; mu = this.dogMu;
-        } else { tx = below[0]; tz = below[1]; mu = 0.5 * (c.m.muSelfS + groups[k - 1].c.m.muSelfS); }
+        } else { const r = k === groups.length - 1 ? 1 - this.plyShift : 1; tx = below[0] * r; tz = below[1] * r; mu = 0.5 * (c.m.muSelfS + groups[k - 1].c.m.muSelfS); }
         let cx = tx - dx, cz = tz - dz;
         let cl = Math.hypot(cx, cz), L = lim(mu);
         if (cl > L) { cx *= L / cl; cz *= L / cl; }
@@ -260,8 +268,12 @@ export class SewingMachine {
           p[i] -= dx; p[i + 2] -= dz; dx = 0; dz = 0;
         }
         if (needleIn) { p[i] -= dx; p[i + 2] -= dz; dx = 0; dz = 0; }
-        if (p[i + 1] > yCap) p[i + 1] = yCap;
+        // Gerät hoch stehender Stoff unter die Sohle, wird er flach gelegt, nicht nach unten geschossen:
+        // Versätze über 1 mm je Teilschritt übertragen keine Geschwindigkeit (unelastisch).
+        const y = p[i + 1];
+        if (y > yCap) p[i + 1] = yCap;
         if (p[i + 1] < yMin) p[i + 1] = yMin;
+        if (Math.abs(p[i + 1] - y) > 1e-3) pp[i + 1] = p[i + 1];
         mdx += dx; mdz += dz;
         // Haftreibung erfüllt: Knoten bis zum Ende des Teilschritts kinematisch führen
         if (Math.hypot(cx, cz) < L * 0.999) { this.pinned.push(c, v, w); c.w[v] = 0; }
@@ -269,13 +281,41 @@ export class SewingMachine {
       below = [mdx / idx.length, mdz / idx.length];
     }
 
+    this._finishStitch(groups, dt);
+  }
+
+  _finishStitch(groups, dt) {
     this.solveEdgeGuide(dt);
     if (this._pendingStitch) {
       this._pendingStitch = false;
       this._makeStitch(groups);
       this.stitches++;
+      this.pins = null;
       if (this.stitches >= this.sewTarget) this.sewing = false;
     }
+  }
+
+  // Rahmentransport: Nadel im Stoff → jede Lage ist am Einstichpunkt festgehalten (als materieller
+  // Punkt, unabhängig vom Netz) und der Ringfuß drückt an. Nadel oben → der Stoff ist frei; ihn
+  // bewegen nur Träger, vorige Stiche und Zuführung. Der Ring steht dann 1,5 mm über dem Stoff.
+  _solveFrameFeed(groups, stack, needleIn) {
+    const [nx, ny, nz] = this.needle, R = this.ringRadius ?? 0.007, gap = needleIn ? 0 : 1.5e-3;
+    let yBase = ny;
+    for (let k = 0; k < groups.length; k++) {
+      const { c, idx } = groups[k], p = c.pos;
+      const yMin = yBase + c.radius;
+      yBase += 2 * c.radius;
+      const yCap = ny + stack - c.radius * (2 * (groups.length - 1 - k) + 1) + gap;
+      for (const v of idx) {
+        const i = 3 * v;
+        if (!c.w[v]) continue;
+        if (p[i + 1] < yMin) p[i + 1] = yMin;
+        if (Math.hypot(p[i] - nx, p[i + 2] - nz) < R && p[i + 1] > yCap) p[i + 1] = yCap;
+      }
+    }
+    if (!needleIn) { this.pins = null; return; }
+    if (!this.pins) this.pins = groups.map((g) => ({ c: g.c, hit: locateTriangle(g.c, nx, nz, new Set(g.idx)) })).filter((h) => h.hit);
+    for (const { c, hit } of this.pins) movePoint(c, hit, nx, nz);
   }
 
   _makeStitch(groups) {
@@ -372,7 +412,7 @@ export class SewingMachine {
   }
 
   reset() {
-    this.stitchPoints = []; this.joins = []; this.seamLinks = []; this.sewing = false; this.footUp = true; this.phase = 0.6;
+    this.stitchPoints = []; this.joins = []; this.seamLinks = []; this.sewing = false; this.footUp = true; this.phase = 0.6; this.pins = null;
   }
 }
 
@@ -393,6 +433,19 @@ export function locateTriangle(c, x, z, near = null) {
     if (u >= -1e-6 && v >= -1e-6 && u + v <= 1 + 1e-6) return { tri: t, b0: 1 - u - v, b1: v, b2: u };
   }
   return null;
+}
+
+// Verschiebt den materiellen Punkt hit in der Ebene nach (x, z); limit begrenzt den Weg [m]
+export function movePoint(c, hit, x, z, limit = Infinity) {
+  const T = c.tri, p = c.pos, id = [T[3 * hit.tri], T[3 * hit.tri + 1], T[3 * hit.tri + 2]], b = [hit.b0, hit.b1, hit.b2];
+  let px = 0, pz = 0, W = 0;
+  for (let k = 0; k < 3; k++) { px += b[k] * p[3 * id[k]]; pz += b[k] * p[3 * id[k] + 2]; W += c.w[id[k]] * b[k] * b[k]; }
+  if (!W) return 0;
+  let dx = x - px, dz = z - pz;
+  const d = Math.hypot(dx, dz);
+  if (d > limit) { dx *= limit / d; dz *= limit / d; }
+  for (let k = 0; k < 3; k++) { const f = (c.w[id[k]] * b[k]) / W; p[3 * id[k]] += f * dx; p[3 * id[k] + 2] += f * dz; }
+  return W;
 }
 
 function triPoint(c, hit) {

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="260mm" height="201.79mm" viewBox="0 0 260 201.79">
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="10" y="8" font-size="5" font-weight="bold" font-family="Arial, Helvetica, sans-serif">Strichschablone für die Ärmelkante (1:1, aus 0,5 mm PETG oder Karton schneiden)</text><text x="10" y="14" font-size="3.2" font-family="Arial, Helvetica, sans-serif">Teilstriche alle 5 mm Nahtlänge, 43 Stück, lang alle 50 mm. Sie liegen in der Nahtzugabe und verschwinden in der Naht.</text>
+<path d="M20,63.79 L31.99,57.47 L43.76,51.84 L55.31,46.91 L66.64,42.68 L77.75,39.15 L88.64,36.32 L99.31,34.19 L109.76,32.76 L119.99,32.03 L130,32 L140.01,32.03 L150.24,32.76 L160.69,34.19 L171.36,36.32 L182.25,39.15 L193.36,42.68 L204.69,46.91 L216.24,51.84 L228.01,57.47 L240,63.79 L225,153.79 L35,153.79 Z" fill="none" stroke="#000" stroke-width="0.4"/>
+<path d="M28.2,70.77 L29.97,69.84 L31.74,68.9 L33.51,67.97 L35.28,67.04 L37.06,66.13 L38.86,65.26 L40.67,64.4 L42.47,63.54 L44.28,62.68 L46.08,61.81 L47.89,60.95 L49.73,60.17 L51.57,59.38 L53.41,58.6 L55.24,57.81 L57.08,57.03 L58.92,56.24 L60.8,55.54 L62.67,54.84 L64.54,54.14 L66.42,53.44 L68.29,52.74 L70.17,52.05 L72.08,51.45 L73.98,50.84 L75.89,50.24 L77.79,49.63 L79.7,49.03 L81.62,48.48 L83.56,47.98 L85.49,47.47 L87.43,46.97 L89.37,46.47 L91.31,45.99 L93.27,45.6 L95.23,45.21 L97.19,44.81 L99.15,44.42 L101.11,44.04 L103.1,43.77 L105.08,43.5 L107.06,43.23 L109.04,42.95 L111.02,42.7 L113.02,42.56 L115.01,42.41 L117.01,42.27 L119,42.13 L121,42.03 L123,42.02 L125,42.02 L127,42.01 L129,42 L131,42 L133,42.01 L135,42.02 L137,42.02 L139,42.03 L141,42.13 L142.99,42.27 L144.99,42.41 L146.98,42.56 L148.98,42.7 L150.96,42.95 L152.94,43.23 L154.92,43.5 L156.9,43.77 L158.89,44.04 L160.85,44.42 L162.81,44.81 L164.77,45.21 L166.73,45.6 L168.69,45.99 L170.63,46.47 L172.57,46.97 L174.51,47.47 L176.44,47.98 L178.38,48.48 L180.3,49.03 L182.21,49.63 L184.11,50.24 L186.02,50.84 L187.92,51.45 L189.83,52.05 L191.71,52.74 L193.58,53.44 L195.46,54.14 L197.33,54.84 L199.2,55.54 L201.08,56.24 L202.92,57.03 L204.76,57.81 L206.59,58.6 L208.43,59.38 L210.27,60.17 L212.11,60.95 L213.92,61.81 L215.72,62.68 L217.53,63.54 L219.33,64.4 L221.14,65.26 L222.94,66.13 L224.72,67.04 L226.49,67.97 L228.26,68.9 L230.03,69.84 L231.8,70.77" fill="none" stroke="#06c" stroke-width="0.3" stroke-dasharray="2,1.5"/>
+<path d="M27.74,69.89 L24,62.81" fill="none" stroke="#c00" stroke-width="0.5"/><text x="27.07" y="75.31" font-size="3" fill="#c00" font-family="Arial, Helvetica, sans-serif">0</text>
+<path d="M32.17,67.55 L29.86,63.12" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M36.61,65.23 L34.38,60.76" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M41.14,63.07 L38.97,58.56" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M45.66,60.91 L43.57,56.36" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M50.24,58.86 L48.23,54.28" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M54.86,56.89 L52.93,52.28" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M59.49,54.96 L57.65,50.31" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M64.19,53.2 L62.45,48.52" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M68.9,51.45 L67.26,46.73" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M73.67,49.89 L71.2,42.28" fill="none" stroke="#c00" stroke-width="0.5"/><text x="72.22" y="55.65" font-size="3" fill="#c00" font-family="Arial, Helvetica, sans-serif">50</text>
+<path d="M78.46,48.37 L77.04,43.58" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M83.3,47.01 L81.98,42.19" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M88.16,45.75 L86.99,40.89" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M93.06,44.62 L92,39.73" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M97.99,43.63 L97.09,38.72" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M102.94,42.78 L102.17,37.84" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M107.93,42.1 L107.34,37.13" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M112.93,41.56 L112.47,36.58" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M117.96,41.2 L117.7,36.21" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M122.98,41.02 L122.8,33.02" fill="none" stroke="#c00" stroke-width="0.5"/><text x="120.09" y="47.02" font-size="3" fill="#c00" font-family="Arial, Helvetica, sans-serif">100</text>
+<path d="M128,41.01 L128,36.01" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M133.01,41.01 L133.01,36.01" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M138.03,41.03 L138.17,36.03" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M143.05,41.27 L143.33,36.28" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M148.08,41.63 L148.57,36.66" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M153.07,42.23 L153.69,37.27" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M158.06,42.92 L158.86,37.98" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M163,43.83 L163.93,38.92" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M167.93,44.82 L169.02,39.94" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M172.82,46 L174.74,38.24" fill="none" stroke="#c00" stroke-width="0.5"/><text x="168.61" y="51.85" font-size="3" fill="#c00" font-family="Arial, Helvetica, sans-serif">150</text>
+<path d="M177.68,47.27 L179.02,42.45" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M182.5,48.68 L183.95,43.89" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M187.29,50.2 L188.86,45.45" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M192.05,51.8 L193.71,47.09" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M196.75,53.56 L198.52,48.88" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M201.45,55.32 L203.31,50.67" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M206.07,57.29 L208.02,52.68" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M210.69,59.25 L212.71,54.68" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M215.25,61.34 L217.36,56.81" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M219.77,63.5 L223.26,56.3" fill="none" stroke="#c00" stroke-width="0.5"/><text x="214.6" y="69.01" font-size="3" fill="#c00" font-family="Arial, Helvetica, sans-serif">200</text>
+<path d="M224.29,65.69 L226.54,61.23" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M228.73,68.02 L231.05,63.59" fill="none" stroke="#c00" stroke-width="0.5"/>
+<path d="M125,63.79 L135,63.79 M130,58.79 L130,68.78999999999999" stroke="#c00" stroke-width="0.3"/><text x="132" y="61.79" font-size="3" fill="#c00" font-family="Arial, Helvetica, sans-serif">Ursprung</text>
+<path d="M10,191.79 L110,191.79" stroke="#000" stroke-width="0.6"/><path d="M10,189.79 L10,193.79 M110,189.79 L110,193.79" stroke="#000" stroke-width="0.4"/><text x="10" y="188.79" font-size="3.5" font-family="Arial, Helvetica, sans-serif">100 mm (Ausdruck in Originalgröße prüfen)</text>
+</svg>

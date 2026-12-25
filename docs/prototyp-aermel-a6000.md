@@ -5,16 +5,21 @@ separaten Ärmels: Kinder-T-Shirt Gr. 86, Single Jersey, linkes Armloch. Das Pri
 dasselbe wie im Szenario „T-Shirt, Ärmel einsetzen“ der Simulation:
 
 - Ein Portal führt den Körper auf einem Werkstückträger um die Nadel.
-- Eine Zuführung führt den Ärmel gegenläufig und bringt die Mehrweite ein.
+- Eine Zuführung führt den Ärmel gegenläufig.
+- Eine gelenkte Dosierrolle vor dem Nähfuß bringt die Mehrweite ein, eine Kamera misst sie nach.
 - Ein Trennblech entkoppelt die beiden Lagen vor dem Nähfuß.
 
-Alle Maße, Bahnen und Schaltzeitpunkte stammen aus dem Modell. Sie werden von drei Skripten
+Diese Fassung ist nach einem Vergleich mit bestehenden Ärmelautomaten überarbeitet. Was
+geändert wurde und warum, steht in [vergleich-aermelautomaten.md](vergleich-aermelautomaten.md).
+
+Alle Maße, Bahnen und Schaltzeitpunkte stammen aus dem Modell. Sie werden von vier Skripten
 erzeugt:
 
 | Skript | Ergebnis |
 |---|---|
 | `node tools/prototyp-export.mjs` | Zeichnungen 1:1, Bahntabelle und Kennwerte in [`prototyp/`](../prototyp), Abbildungen 1–4 |
-| `node tools/prototyp-skizzen.mjs` | Prinzipskizzen (Abbildungen 5–8) |
+| `node tools/prototyp-skizzen.mjs` | Prinzipskizzen und Diagramm (Abbildungen 5–10) |
+| `node tools/aermel-varianten.mjs` | Simulationsvergleich der Ärmelführungen mit Störungen |
 | `node tools/einkaufsliste.mjs` | [Einkaufsliste](prototyp-einkaufsliste.md) und `prototyp/einkaufsliste.csv` |
 
 **Inhalt**
@@ -29,8 +34,8 @@ erzeugt:
 7. [Gleitfläche und Gestell](#7-gleitfläche-und-gestell)
 8. [Werkstückträger](#8-werkstückträger)
 9. [Körperportal](#9-körperportal-x-y-c-z)
-10. [Ärmelzuführung](#10-ärmelzuführung-mit-andruckplatte-und-klappfingern)
-11. [Trennblech](#11-trennblech)
+10. [Ärmelzuführung](#10-ärmelzuführung-mit-dosierrolle-und-kamera)
+11. [Trennblech, Deckplatte, Ladeschublade](#11-trennblech-deckplatte-und-ladeschublade)
 12. [Steuerung und Elektrik](#12-steuerung-und-elektrik)
 13. [Einkauf](#13-einkauf)
 14. [Inbetriebnahme](#14-inbetriebnahme-schritt-für-schritt)
@@ -48,7 +53,7 @@ Was ihr fehlt, lässt sich von außen ergänzen:
 | Anforderung aus der Simulation | A6000 | Lösung im Prototyp |
 |---|---|---|
 | Untertransport für den Körper | ja (Transporteur) | – |
-| Obertransport mit Mehrweite für den Ärmel | **nein** | nicht nötig: Die Ärmelzuführung bringt die Mehrweite vor dem Fuß ein |
+| Obertransport mit Mehrweite für den Ärmel | **nein** | nicht nötig: Die Dosierrolle bringt die Mehrweite 21 mm vor der Nadel ein, die Kamera regelt sie nach |
 | gleichmäßige niedrige Drehzahl (400 Stiche/min) | ja, Direktantrieb, Höchstdrehzahl am Bedienfeld einstellbar | – |
 | Nadelstopp oben/unten | ja (Bedienfeld) | – |
 | automatische Fußlüftung | meist nein (Handhebel 5,5 mm, Kniehebel bis 13 mm) | Pneumatikzylinder am Kniehebelgestänge |
@@ -56,14 +61,20 @@ Was ihr fehlt, lässt sich von außen ergänzen:
 | Stichsynchronisation (Nadelphase) | kein Signal nach außen | eigener Drehgeber am Handrad |
 | Freiraum rechts der Nadel | ≈ 26 cm bis zum Ständer | reicht: Der Körper liegt links der Nadel und ragt nur 19 cm nach rechts |
 
-**Zum fehlenden Obertransport** habe ich die Simulation eigens nachgerechnet (Option
-`topFeed` im Modell), jeweils mit der im Prototyp baubaren Ärmelplatte aus Abschnitt 10:
+**Zum fehlenden Obertransport** hat die Simulation den bisherigen Plan (elf Klappfinger, reine
+Steuerung) und den neuen (Dosierrolle mit Regelung) unter Störungen verglichen. Beide sind ohne
+Obertransport gerechnet:
 
-| Variante | Stiche durch beide Lagen | Mehrweite (Soll 2,9 %) | Körpernaht | Ärmelnaht |
-|---|---|---|---|---|
-| ideale Platte, mit Obertransport | 83 / 83 | 2,8 % | Ø 0,30 mm, max. 1,6 mm | Ø 0,35 mm, max. 0,7 mm |
-| ideale Platte, ohne Obertransport | 83 / 83 | 2,8 % | Ø 0,18 mm, max. 1,3 mm | Ø 0,43 mm, max. 1,0 mm |
-| baubare Platte mit 11 Klappfingern, ohne Obertransport | 83 / 83 | 3,0 % | Ø 0,18 mm, max. 0,9 mm | Ø 0,44 mm, max. 1,4 mm |
+| Fall | bisheriger Plan: Mehrweite / Mehrweitenfehler | neuer Plan: Mehrweite / Mehrweitenfehler |
+|---|---|---|
+| ohne Störung | 1,9 % / 1,4 mm | 2,7 % / 0,6 mm |
+| Zuführung schlupft 3 % | 0,7 % / 3,8 mm | 3,0 % / 0,8 mm |
+| alle Störungen zusammen | −0,3 % / 6,8 mm | 4,5 % / 1,0 mm |
+| zwölf Zufallsfälle | 0,5–3,1 % / 1,7–4,7 mm | 1,8–4,2 % / 0,4–1,1 mm |
+
+Soll sind 2,9 %. Der Mehrweitenfehler ist der Effektivwert über alle 83 Stiche: Wie weit liegt
+der Ärmel längs der Naht neben seinem Sollpunkt? Alle Fälle nähen 83 von 83 Stichen durch beide
+Lagen. Einzelheiten: [Abschnitt 10.1](#101-warum-eine-gelenkte-rolle).
 
 **Wann auf eine andere Maschine wechseln?** Nur wenn Stufe 3 trotz PTFE-Fuß, reduziertem
 Fußdruck und angepasstem Zuführverhältnis die Mehrweite nicht einhält (Abweichung > 1 %) oder
@@ -90,8 +101,11 @@ hinter die Nadel.*
 | A6000 mit Fußlüftung, Pedal-Ansteuerung und Drehgeber | näht; liefert die Nadelphase |
 | Werkstückträger (Platte mit Sprühkleber, Schlitz am Armloch, Lasche) | hält den Körper, bleibt beim Nähen unter ihm |
 | Körperportal X-Y-C-Z | führt den Träger so, dass das Armloch an der Nadel immer in Transportrichtung liegt |
-| Ärmelzuführung X-Y-θ-Z mit Andruckplatte und Klappfingern | führt den Ärmel gegenläufig mit Mehrweite |
-| Trennblech | verhindert, dass der Körper den Ärmel vor dem Fuß mitnimmt |
+| Ärmelzuführung X-Y-θ-Z mit Ärmelplatte | führt den Ärmel gegenläufig, nur noch grob |
+| Dosierkopf: angetriebene, gelenkte Rolle | schiebt den Ärmel stichgenau mit Mehrweite vor und lenkt seine Kante |
+| Kamera mit Streifenlicht | misst Schnittkante und Teilstriche 27 mm vor der Nadel, schreibt das Nahtprotokoll |
+| Trennblech auf Ladeschublade | verhindert, dass der Körper den Ärmel mitnimmt; Auflegen außerhalb der Nadel |
+| Deckplatte | hält Schnittkante und freie Ecke des Ärmels flach |
 | Steuerung (Teensy 4.1 + PC) | koppelt alle Achsen an die Nadelphase („elektronisches Getriebe“) |
 
 ![Ansicht von vorn](bilder/prototyp/abb7-ansicht.svg)
@@ -122,13 +136,18 @@ So wirken die Teile zusammen:
 1. **Körper:** Er klebt auf dem Träger. Im Schlitz (16 mm ab Naht) liegt er frei auf der
    Stichplatte, damit Transporteur und Nähfuß arbeiten können.
 2. **Trennblech:** Es liegt vor dem Fuß lose auf dem Körper und endet 16 mm vor der Nadel.
-3. **Ärmel:** Er liegt auf dem Trennblech. Platte und Finger drücken ihn mit einem
-   Moosgummibelag an. Der Belag haftet, das polierte Blech gleitet. Dadurch folgt der Ärmel der
-   Platte und nicht dem Körper.
-4. **Freigabe:** Hinter der Blechkante fällt der Ärmel auf den Körper. Dort hält ihn nichts
-   mehr fest, er wird vernäht.
-5. **Mehrweite:** Die Zuführung schiebt den Ärmel um bis zu 7 % schneller nach als der Körper
-   läuft. Im Mittel sind es 2,9 %, verteilt auf den mittleren Kugelbereich.
+3. **Ärmel, grob:** Er liegt auf dem Trennblech. Die Ärmelplatte endet 25 mm neben der Naht und
+   dreht ihn mit. Ihr Moosgummibelag haftet, das polierte Blech gleitet.
+4. **Ärmel, genau:** 21 mm vor der Nadel drückt die Dosierrolle den Ärmel auf das Blech. Ihr
+   Drehweg bestimmt, wie viel Ärmel je Stich in die Naht läuft. Ihr Lenkwinkel bestimmt, wo die
+   Schnittkante liegt.
+5. **Flach halten:** Über dem Blech liegt mit 1 mm Luft die klare Deckplatte. Kante und Ecke
+   können sich nicht aufstellen oder einrollen.
+6. **Freigabe:** Hinter der Blechkante, 16 mm vor der Nadel, fällt der Ärmel auf den Körper und
+   wird vernäht.
+7. **Mehrweite:** Die Rolle schiebt den Ärmel um bis zu 7 % schneller nach als der Körper läuft.
+   Im Mittel sind es 2,9 %, verteilt auf den mittleren Kugelbereich. Die Kamera liest Teilstriche
+   in der Nahtzugabe und korrigiert den Drehweg, wenn der Ärmel vor- oder nacheilt.
 
 ---
 
@@ -137,43 +156,57 @@ So wirken die Teile zusammen:
 Dieser Abschnitt fasst zusammen, was die Umsetzung gefährden kann. Für jeden Punkt steht, was
 belegt ist, wie man ihn früh prüft und was man tut, wenn er eintritt.
 
-### 3.1 Was sich gegenüber der ersten Fassung geändert hat
+### 3.1 Was sich gegenüber den früheren Fassungen geändert hat
 
-Die erneute Prüfung hat fünf Fehler der ersten Fassung aufgedeckt. Alle sind in dieser
-Fassung behoben:
+Die erste Prüfung hat fünf Fehler aufgedeckt, der Vergleich mit bestehenden Automaten weitere
+Schwächen. Alle sind in dieser Fassung behoben:
 
-| Fehler der ersten Fassung | Befund | Lösung jetzt |
+| Fehler oder Schwäche | Befund | Lösung jetzt |
 |---|---|---|
 | Portalachse und Trennblech | Die Senkrechtachse des Portals wäre bei 49 von 84 Stichen durch das Trennblech gelaufen | Trennblech nur so groß wie die vom Ärmel überstrichene Fläche; Griffpunkt hinter dem Maschinenarm |
 | Griffpunkt unter dem Stoff | Der berechnete Griffpunkt lag mitten auf dem Vorderteil und war nicht zugänglich | Griffpunkt auf einer Lasche des Trägers, 40 mm außerhalb der Stoffkontur |
-| Saugplatte mit „abhebenden Kammern“ | Plattenteile an der Naht laufen in Nähfuß und Fußstange; 5 mm abheben reicht nicht | Andruckplatte, die 18 mm neben der Naht endet, und Klappfinger, die neben dem Fuß vorbeilaufen |
+| Saugplatte mit „abhebenden Kammern“ | Plattenteile an der Naht laufen in Nähfuß und Fußstange; 5 mm abheben reicht nicht | Ärmelplatte, die 25 mm neben der Naht endet und am Fuß vorbeiläuft |
 | Tischgröße 90 × 70 cm | Der Träger überstreicht 50 × 94 cm, davon 47 cm hinter der Nadel | Gleitfläche mindestens 75 × 100 cm |
 | Klettband als Nadelleiste | 1,5–2 mm dick, passt nicht unter das Trennblech (2 mm) | wieder ablösbarer Sprühkleber |
+| Mehrweite nur gesteuert | Schlupft die Zuführung um 3 %, fällt die Mehrweite in der Simulation von 1,9 % auf 0,7 %. Niemand würde es während der Naht merken | Kamera misst an Teilstrichen, Rolle regelt nach |
+| elf Klappfinger mit elf Servos | viele bewegte Teile direkt am Fuß; Auflegefehler laufen ungebremst in die Naht (Ärmelnaht Ø 2,0 mm daneben) | eine gelenkte Rolle statt elf Fingern |
+| Rollkanten nur mit Sprühstärke | Die Schnittkante läuft 15 cm weit frei auf dem Blech und kann sich einrollen | Deckplatte hält sie flach |
+| normales Nähgarn | Steppstich mit normalem Garn dehnt sich kaum; die Armlochnaht eines Jersey-Shirts wird beim Anziehen gedehnt | dehnbarer Faden oben und unten, Dehnprobe in Stufe 3 |
+| Auflegen unter der Nadel | Hände im Gefahrenbereich, Maschine steht so lange | Trennblech als Ladeschublade |
 
 ### 3.2 Risiken nach Gewicht
 
 | Nr. | Risiko | Einschätzung | Beleg | Früher Test | Rückfallebene |
 |---|---|---|---|---|---|
-| K1 | **Führung des Streifens an der Naht.** Die Platte muss den Ärmel bis 18 mm vor die Nadel führen, darf aber nicht in den Fuß laufen | **hoch** | Simulation: Platte, die 20–30 mm vor der Naht endet, liefert nur 2,1 % bzw. 0,3 % Mehrweite und bis 10 mm Nahtfehler. Mit Klappfingern in 12 Varianten: 79–83 von 83 Stichen, Mehrweite 1,7–3,7 %, Ärmelnaht meist ≤ 2 mm | Stufe 3a: Finger von Hand hochklappen, Maschine am Handrad drehen | Finger schmaler (15 mm), Zuführverhältnis nachstellen; sonst Maschine mit Obertransport |
-| K2 | **Fuß bremst den Ärmel.** Die A6000 hat keinen Obertransport | **hoch** | Simulation ohne Obertransport: 83/83. Das Fußmodell kennt aber nur „Fuß hält die obere Lage“ oder „nicht“ | Stufe 3: Passzeichen-Versatz nach der Naht messen | PTFE-Fuß, Fußdruck senken, Verhältnis +0,5–1 %; sonst Maschinenwechsel |
-| K3 | **Gleichlauf Portal ↔ Transporteur.** Schiebt der Transporteur 2,4 statt 2,5 mm je Stich, zerren Portal und Transporteur am Stoff | mittel | nicht simuliert: Im Modell folgt der Roboter dem Transporteur ideal | Stufe 2: Stichlänge über 80 Stiche mit Träger und Stoff messen, Wert in die Steuerung übernehmen | nachgiebige Kupplung ± 1,5 mm in Y mit Wegsensor, die den Gleichlauf nachregelt |
+| K1 | **Reibschluss der Dosierrolle.** Rutscht der Ärmel unter der Rolle oder bleibt er am Blech hängen, stimmt der Vorschub nicht | **hoch** | Simulation: nötig sind höchstens 0,4 N Schub, die Rolle überträgt bei 1–1,5 N Andruck rund 1 N. Real ungemessen | Stufe 3a: Rolle am Handrad mitdrehen, gegebenen und tatsächlichen Weg über 200 mm vergleichen (Ziel ± 2 %) | weicherer Belag, mehr Andruck (≤ 2 N); zweite, mitlaufende Rolle; sonst Maschine mit Obertransport |
+| K2 | **Fuß bremst den Ärmel.** Die A6000 hat keinen Obertransport | mittel | Simulation: Hält der Fuß den Ärmel um 3 % zurück, bleibt der Mehrweitenfehler bei 0,7 mm. Einen dauernd klemmenden Fuß kann die Rolle nicht ausgleichen | Stufe 3: Passzeichen-Versatz nach der Naht messen | PTFE-Fuß, Fußdruck senken, Verhältnis +0,5–1 %; sonst Maschinenwechsel |
+| K3 | **Gleichlauf Portal ↔ Transporteur.** Schiebt der Transporteur 2,4 statt 2,5 mm je Stich, zerren Portal und Transporteur am Stoff | mittel | Simulation mit 4 % zu wenig Vorschub: 83/83 Stiche, Mehrweitenfehler 0,8 mm. Der Körper liegt dabei im Mittel 0,4 mm, höchstens 2,6 mm neben der Sollinie | Stufe 2: Stichlänge über 80 Stiche mit Träger und Stoff messen, Wert in die Steuerung übernehmen | nachgiebige Kupplung ± 1,5 mm in Y mit Wegsensor, die den Gleichlauf nachregelt |
 | K4 | **Winkelgenauigkeit der C-Achse.** Der Griffpunkt liegt bis 304 mm von der Nadel entfernt; 0,1° Fehler ergibt dort 0,5 mm | mittel | Geometrie | vor dem Einbau: Messuhr 300 mm vom Drehpunkt, Umkehrspiel ≤ 0,1 mm | Drehtisch mit kleinerem Spiel (Harmonic-Getriebe) |
-| K5 | **Rollkanten.** Single Jersey rollt sich an Schnittkanten ein | mittel | in der Simulation nicht enthalten | Stufe 2 und 3: Kante vor dem Fuß beobachten | Sprühstärke; Kanten vor dem Auflegen bügeln; Finger halten die Kante bis 18 mm vor die Nadel |
-| K6 | **Reibschluss statt fester Bindung.** Die Simulation bindet den Ärmel starr an die Platte; real hält ihn nur die Reibung des Moosgummis | mittel | Abschätzung: nötig sind unter 0,5 N, verfügbar bei 3 N Andruck etwa 2 N | Stufe 3a: Platte von Hand verschieben, Ärmel muss ohne Schlupf folgen | mehr Andruck; feines Schleifpapier (P400) statt Moosgummi; Saugplatte |
+| K5 | **Rollkanten.** Single Jersey rollt sich an Schnittkanten ein | mittel | Das Einrollen ist nicht simuliert | Stufe 3a: Kante unter der Deckplatte beobachten | Deckplatte hält die Kante flach; Sprühstärke nur auf 15 mm an der Schnittkante; Kante bügeln |
+| K6 | **Reibschluss der Ärmelplatte.** Die Simulation bindet den Ärmel starr an die Platte | gering | Die Platte führt nur noch grob: Eine Plattenkante 20–40 mm neben der Naht ergibt dieselbe Naht | Stufe 3a: Platte von Hand verschieben, Ärmel muss folgen | mehr Andruck; feines Schleifpapier (P400) statt Moosgummi |
 | K7 | **Kollisionen hinter der Maschine.** Das Portal arbeitet 11–25 cm hinter der Nadel | mittel | Abstände berechnet: ≥ 51 mm zu Kopf, Arm, Trennblech und Zuführung. Die Maße von Kopf und Arm sind Annahmen | vor dem Bau: Kopf und Arm ausmessen, im Skript eintragen, neu rechnen | Garnständer versetzen, Kopfstütze abnehmen |
-| K8 | **Gleitfläche.** Fugen, Scharniere und die Kante des Maschinenbetts können den Träger aufhalten | mittel | – | Stufe 2: Träger von Hand über die ganze Fläche schieben | PTFE-Band über alle Fugen; dünne durchgehende Deckplatte |
+| K8 | **Gleitfläche.** Fugen, Scharniere und die Kante des Maschinenbetts können den Träger aufhalten | mittel | – | Stufe 2: Träger von Hand über die ganze Fläche schieben | PTFE-Band über alle Fugen; dünne durchgehende Auflage |
 | K9 | **Pedal-Schnittstelle unbekannt.** Signalart und Stecker des Steuerkastens sind nicht dokumentiert | gering | – | Stufe 1 arbeitet mechanisch am Pedal und braucht die Schnittstelle nicht | bei Stufe 1 bleiben |
 | K10 | **Drehgeber am Handrad.** Ein magnetischer Sensor kann vom Direktantrieb gestört werden | gering | – | – | optischer Drehgeber ist Standard in dieser Anleitung |
 | K11 | **Nahtanfang.** Beim automatischen Start können die Fadenenden einziehen | gering | – | Stufe 1 | Fadenenden mit einer Federklammer halten; Sanftanlauf |
-| K12 | **Auflegen von Hand.** In Stufe 3 legt man den Ärmel von Hand auf | gering | Simulation gleicht ± 5 mm über die Kamerakorrektur aus (Stufe 4) | – | Sollkontur auf dem Trennblech anzeichnen, Linienlaser |
-| K13 | **Aufwand der Software.** Sieben Achsen, elf Servos und der Gleichlauf zur Nadel | mittel | – | Stufe 1 und 2 bauen die Software schrittweise auf | LinuxCNC mit Mesa-Karte statt eigener Firmware |
+| K12 | **Auflegen von Hand.** In Stufe 3 legt man den Ärmel von Hand auf | gering | Simulation: Die Kamera gleicht vor dem ersten Stich bis 5 mm quer und 3 mm längs aus | Stufe 3: Ärmel absichtlich 3 mm verlegen | Sollkontur auf dem Trennblech anzeichnen, Linienlaser |
+| K13 | **Aufwand der Software.** Acht Achsen, ein Servo, Bildauswertung und der Gleichlauf zur Nadel | mittel | – | Stufe 1 und 2 bauen die Software schrittweise auf | ohne Kamera läuft die Rolle rein gesteuert; LinuxCNC mit Mesa-Karte statt eigener Firmware |
+| K14 | **Lesbarkeit der Teilstriche.** Striche auf Jersey verlaufen, dunkler Stoff verschluckt sie | mittel | Simulation nimmt 0,2 mm Messrauschen an | Stufe 3b: 100 Bilder bei Handbetrieb, ≥ 95 % der Striche erkannt | heller bzw. dunkler Stift je Stoff; feinere Stifte; nur die Kante regeln und die Mehrweite steuern |
+| K15 | **Bauraum unter dem Nähkopf.** Der Dosierkopf sitzt 14–28 mm vor der Nadel unter dem Kopf | mittel | nicht gemessen | vor dem Bau: Höhe der Kopfunterkante über dem Bett messen, 15–35 mm vor der Nadel | Motor nach vorn versetzen, Riemen verlängern |
 
 ### 3.3 Was die Simulation nicht abdeckt
 
-- Der Reibschluss der Platte, das Hochklappen der Finger als Mechanik und der Gleichlauf zum
-  Transporteur sind als ideale Bindungen gerechnet.
+- Reibung: Alle Reibwerte sind Annahmen. Die Rolle überträgt im Modell höchstens die Kraft
+  aus Andruck mal Reibwert, die Ärmelplatte bindet dagegen starr.
+- Die Kamera ist als Messung mit 0,2 mm Rauschen und einem Bild Verzögerung gerechnet, nicht
+  als echte Bildauswertung.
+- Der Transporteur ist vereinfacht: Er schiebt gleichmäßig, bis auf den eingestellten Fehler.
+- Der Stoff ist beim Nähen auf 0,5 m/s begrenzt, weil freigegebene Kanten im Netz sonst
+  unnatürlich zurückschnellen. Mit halber und doppelter Grenze bleibt das Ergebnis gleich.
 - Rollkanten, Fadenspannung beim Anlauf und Schwingungen des Portals fehlen.
-- Die Netzweite beträgt 1,5 cm. Millimeterwerte sind in der Fläche interpoliert.
+- Die Netzweite beträgt 1,5 cm. Millimeterwerte sind in der Fläche interpoliert. Mit 1,25 cm ergibt
+  sich dasselbe Bild: Mehrweitenfehler 0,7 bzw. 1,0 mm im neuen und 1,3 bzw. 6,6 mm im bisherigen
+  Plan (ohne bzw. mit allen Störungen).
 
 Die Simulation zeigt also, dass das Prinzip aufgeht und welche Auslegungen sicher nicht
 funktionieren. Ob die Mechanik es erreicht, zeigt erst der Prototyp.
@@ -192,13 +225,15 @@ Prüfprogramm für den Teensy und Montagefolge M0–M9 mit Prüfungen.
 |---|---|---|---|---|
 | **1** | Maschine vom Rechner starten, stoppen, Drehzahl vorgeben; Drehgeber; Fußlüftung | 83 Stiche gerade auf Probestreifen, Stichzahl exakt, Stopp Nadel unten | 2 Wochenenden | 520–1 060 € |
 | **2** | Gleitfläche, Träger, Körperportal; Armlochnaht **ohne Ärmel** | Naht auf der Sollinie: Ø ≤ 0,5 mm, max. ≤ 1,5 mm | 4–6 Wochenenden | 1 540–3 280 € |
-| **3a** | Trennblech, Platte und Finger; Ablauf **von Hand am Handrad** | Ärmel folgt der Platte ohne Schlupf, Finger laufen frei am Fuß vorbei | 2 Wochenenden | wie Stufe 3 |
-| **3** | Ärmelzuführung angetrieben; Ärmel von Hand aufgelegt | 83/83 Stiche durch beide Lagen, Mehrweite 2–4 %, Ärmelnaht max. ≤ 2 mm | 3–5 Wochenenden | 2 030–4 460 € |
-| **4** | Kamera-Lagekorrektur, Kantensensor | wie Stufe 3, mit ± 5 mm / ± 3° verlegtem Ärmel | 2–3 Wochenenden | 2 080–4 570 € |
+| **3a** | Ladeschublade, Trennblech, Deckplatte, Dosierkopf; Ablauf **von Hand am Handrad** | Rolle liefert über 200 mm den vorgegebenen Weg ± 2 %, Ärmelkante bleibt flach | 2–3 Wochenenden | wie Stufe 3 |
+| **3b** | Kamera, Teilstriche, Regelung; weiter **am Handrad** | ≥ 95 % der Striche erkannt; Kante ± 0,5 mm, Mehrweitenfehler ≤ 1 mm | 2–3 Wochenenden | wie Stufe 3 |
+| **3** | Ärmelzuführung angetrieben; Ärmel von Hand aufgelegt | 83/83 Stiche durch beide Lagen, Passzeichen ≤ 3 mm, Ärmelnaht max. ≤ 2 mm (ohne die letzten 10 mm), Dehnprobe bestanden | 3–5 Wochenenden | 2 140–4 710 € |
+| **4** | Lernen von Teil zu Teil, Nahtprotokoll mit Gut/Prüfen-Meldung, zweites Trennblech | Mehrweitenfehler sinkt über 10 Teile; jedes schlechte Teil wird gemeldet | 2 Wochenenden | + 25–55 € (optional) |
 | **5** | Versuchsreihe 20 Stück, Protokoll, Vergleich mit der Simulation | Streuung der Kennwerte; Liste der Abweichungen | 1–2 Wochenenden | – |
 
-Stufe 3a ist neu. Sie prüft die beiden größten Risiken (K1 und K6) mit wenig Aufwand, bevor
-die Antriebe der Zuführung gekauft werden.
+Die Stufen 3a und 3b prüfen die größten Risiken (K1, K14, K15) mit wenig Aufwand, bevor die
+Antriebe der Zuführung gekauft werden. Die Kamera kommt damit in Stufe 3 statt in Stufe 4: Sie
+kostet wenig und ist der Teil, der die Mehrweite überhaupt erst messbar macht.
 
 ---
 
@@ -212,9 +247,12 @@ Ordner [`prototyp/`](../prototyp):
 | `traeger.svg` | Werkstückträger mit Schlitz am Armloch, Lasche und Griffpunkt | Zuschnitt in Polycarbonat 1,5 mm |
 | `kalibrierplatte.svg` | Trägerkontur mit drei Nadellöchern auf der Naht | Einmessen des Portals |
 | `trennblech.svg` | Trennblech in Maschinenkoordinaten, Lage zum Nähfuß | Zuschnitt in Federstahl 0,3 mm |
-| `aermelplatte.svg` | Grundplatte, 11 Klappfinger mit Klappzeitpunkt, Anlenkpunkt | Konstruktion der Platte |
-| `bahn_aermel.csv` | je Stich: Körperpose, Ärmelpose, Griffpunkt, Anlenkpunkt, Verhältnis, Zahl der hochgeklappten Finger | Sollwerte der Steuerung |
-| `kennwerte.json` | Nahtlängen, Mehrweite, Wege, Abstände, Klappzeitpunkte | Parameter |
+| `aermelplatte.svg` | Ärmelplatte mit Anlenkpunkt, endet 25 mm neben der Naht | Konstruktion der Platte |
+| `deckplatte.svg` | Deckplatte mit Rollenfenster und Messlinie der Kamera | Zuschnitt in Polycarbonat 1 mm |
+| `teilstriche.svg` | Strichschablone für die Kugelkante, 43 Striche alle 5 mm | Markieren der Ärmel |
+| `bahn_aermel.csv` | je Stich: Körperpose, Ärmelpose, Griffpunkt, Anlenkpunkt, Verhältnis, Schritte und Lenkwinkel der Dosierrolle | Sollwerte der Steuerung |
+| `kennwerte.json` | Nahtlängen, Mehrweite, Wege, Abstände, Daten der Dosierrolle | Parameter |
+| `aermel-varianten.json` | Ergebnisse des Simulationsvergleichs | Grundlage für Abbildung 10 |
 | `einkaufsliste.csv` | alle Kaufteile | Bestellung |
 | `stufe1/` | Aufmaß, Werkstattzeichnungen Z1–Z6, STL-Dateien und Kennwerte der Stufe 1 | [stufe1-bauanleitung.md](stufe1-bauanleitung.md) |
 
@@ -243,6 +281,9 @@ Ordner [`prototyp/`](../prototyp):
 | Weg des Griffpunkts | X +3 … +174 mm, Y +111 … +249 mm (hinter dem Arm) |
 | größter Hebelarm Nadel ↔ Griffpunkt | 304 mm |
 | kleinster Abstand der Portalachse zu Kopf, Arm, Trennblech, Zuführung | 51 mm |
+| Dosierrolle | Ø 14 × 6 mm, 21 mm vor und 1 mm links der Nadel |
+| Vorschub der Rolle | 182 Mikroschritte je 2,5 mm, 0,014 mm je Schritt |
+| Lenkwinkel der Rolle | Vorsteuerung 0 … −8°, Regelung ± 25°, Servo ± 35° |
 | Anlenkpunkt der Ärmelplatte | 0 / +110 mm, auf einer Lasche hinter der Saumkante |
 | Weg des Anlenkpunkts | X −139 … −132 mm, Y −42 … +41 mm |
 | Träger überstreicht | X −311 … +187 mm, Y −469 … +467 mm |
@@ -254,14 +295,17 @@ Ordner [`prototyp/`](../prototyp):
 
 ### 6.1 Einstellungen
 - **Nadel:** System DB×1 (16×231), Nm 70–75, **Kugelspitze SUK** für Maschenware.
-- **Garn:** Polyester-Umspinnzwirn Nm 120 in Ober- und Unterfaden, Kontrastfarbe zum Stoff.
+- **Garn:** Stufe 1 und 2 mit Polyester-Umspinnzwirn Nm 120 in Kontrastfarbe. Für die Ärmelnaht
+  ab Stufe 3 **dehnbarer Faden in Nadel und Spule**, Etikett-Nr. 120, zum Beispiel Coats Eloflex.
+  Der Hersteller nennt 40–80 % Fadendehnung und Nadelstärken 75–90. Die Industrie näht diese Naht
+  meist mit der Überwendlichmaschine, weil deren Naht von sich aus dehnt.
 - **Stichlänge:** 2,5 mm am Stellrad. Über 20 Stiche nachmessen (Soll 50 mm).
 - **Fadenspannung:** so niedrig, dass der Verschlingungspunkt mittig im Zweilagen-Jersey liegt
   und nichts kräuselt.
 - **Fußdruck:** an der Stellschraube oben am Kopf reduzieren, bis der Jersey gerade noch ohne
   Schlupf transportiert wird. Umdrehungen notieren.
-- **Nähfuß:** Steppstichfuß mit PTFE-Sohle. Länge der Zehen vor der Nadel messen: Sie darf
-  höchstens 16 mm betragen, sonst Freigabelinie und Blechkante im Skript anpassen.
+- **Nähfuß:** Steppstichfuß mit PTFE-Sohle. Für Stufe 3 die Zehen vor der Nadel auf **12 mm**
+  kürzen, Kante brechen und polieren: Die Dosierrolle beginnt 14 mm vor der Nadel.
 - **Bedienfeld:**
   - Höchstdrehzahl 200 Stiche/min für die ersten Versuche, später 400.
   - Nadelstopp **unten**.
@@ -381,53 +425,72 @@ nur im grünen Fenster bewegen. Die tatsächlichen Winkel der A6000 liefert die 
 
 ---
 
-## 10. Ärmelzuführung mit Andruckplatte und Klappfingern
+## 10. Ärmelzuführung mit Dosierrolle und Kamera
 
 ![Ärmelplatte](bilder/prototyp/abb3-aermelplatte.svg)
 
-*Abbildung 3: Ärmelplatte von oben, maßstäblich. Die Grundplatte endet 20 mm neben der
-Kugelnaht. Elf Klappfinger führen den Streifen an der Naht.*
+*Abbildung 3: Ärmelplatte von oben, maßstäblich. Sie endet 25 mm neben der Kugelnaht. Rot: die
+Teilstriche, die die Kamera liest.*
 
-### 10.1 Warum Finger nötig sind
-Die Simulation hat drei Bauarten verglichen, jeweils ohne Obertransport:
+### 10.1 Warum eine gelenkte Rolle
 
-| Bauart der Platte | Stiche | Mehrweite | Ärmelnaht max. |
-|---|---|---|---|
-| ideal: hält bis 18 mm vor die Nadel, über die ganze Breite | 83 / 83 | 2,8 % | 1,0 mm |
-| starr, endet 16 mm neben der Naht | 76–83 / 83 | 1,2–3,4 % | 2,0–3,9 mm |
-| starr, endet 20 mm neben der Naht | 82 / 83 | 2,1 % | 6,6 mm |
-| starr, endet 30 mm neben der Naht | 83 / 83 | 0,3 % | 6,9 mm |
-| Grundplatte + 11 Klappfinger (20 mm breit, 18 mm tief) | 83 / 83 | 3,0 % | 1,4 mm |
-| Klappfinger 12–40 mm breit (12 Varianten) | 79–83 / 83 | 1,7–3,7 % | 0,8–4,7 mm |
-| Klappfinger 25 mm tief | 81–83 / 83 | 3,8–6,1 % | bis 73 mm |
+Der bisherige Plan führte den Streifen an der Naht mit elf Klappfingern und gab die Mehrweite
+nur vor. Der Vergleich mit den Automaten am Markt zeigt dieselbe Schwäche: Auch dort wird die
+Mehrweite programmiert, aber nicht gemessen. Die Simulation bestätigt das.
+
+![Vergleich der beiden Pläne](bilder/prototyp/abb10-vergleich.svg)
+
+*Abbildung 10: Bisheriger und neuer Plan unter sechs Bedingungen, simuliert.*
+
+| Bauart | ohne Störung | Zuführung schlupft 3 % | Ärmel 2 mm verlegt | alles zusammen |
+|---|---|---|---|---|
+| 11 Klappfinger, gesteuert (bisher) | 1,4 / 0,4 | 3,8 / 0,5 | 3,1 / 2,0 | 6,8 / 1,5 |
+| 11 Klappfinger, Mehrweite geregelt | 0,8 / 0,5 | 1,0 / 0,5 | 1,3 / 1,3 | 2,8 / 2,1 (nur 80 Stiche) |
+| Dosierrolle, gesteuert | 0,9 / 0,4 | 3,0 / 0,4 | 3,1 / 0,7 | 5,4 / 0,8 |
+| **Dosierrolle, geregelt (neuer Plan)** | **0,6 / 0,4** | **0,8 / 0,4** | **0,6 / 0,4** | **1,0 / 0,5** |
+
+Erster Wert: Mehrweitenfehler (Effektivwert, mm). Zweiter Wert: mittlerer Abstand der Naht von
+der Ärmellinie (mm). Wenn nichts anderes dabeisteht: 83 von 83 Stichen durch beide Lagen.
 
 Folgerungen:
-- Der Streifen an der Naht muss geführt werden. Eine einfache starre Platte genügt nicht.
-- Fingerbreite 15–22 mm, Tiefe 18 mm. Tiefere Finger versagen.
-- Die Mehrweite streut mit der Fingerteilung. Das Zuführverhältnis muss am Prototyp
-  eingestellt werden.
+- **Beides zusammen ist nötig.** Die Rolle führt die Kante, die Kamera hält die Mehrweite. Eine
+  Hälfte allein reicht nicht.
+- **Die Auslegung ist gutmütig.** Rolle 18, 24 oder 28 mm vor der Nadel und Plattenkante 20 bis
+  40 mm neben der Naht ergeben jeweils 83 Stiche und höchstens 1,0 mm Mehrweitenfehler.
+- **Die letzten 10 mm bleiben die schwächste Stelle.** Dort läuft das Ärmelende von der Rolle.
+  Größte Abweichung über 18 Fälle: 1,7 mm quer auf der Strecke, 4,4 mm am Ende. Das Ende liegt in
+  der Zugabe der späteren Seitennaht.
 
 ### 10.2 Aufbau
 
-![Klappfinger](bilder/prototyp/abb6-klappfinger.svg)
+![Dosierkopf](bilder/prototyp/abb6-dosierkopf.svg)
 
-*Abbildung 6: Ein Klappfinger im Schnitt quer zur Naht.*
+*Abbildung 6: Dosierkopf mit Kamera. A: von links gesehen. B: Draufsicht auf den Nahtstreifen.*
 
-- **Grundplatte:** Aluminium 5 mm oder PETG 6 mm, Kontur nach `aermelplatte.svg`. Unterseite
-  mit Moosgummi 1 mm beklebt. Hinter der Saumkante trägt eine Lasche den Anlenkpunkt.
-- **Klappfinger:** 11 Stück, 3D-Druck in PETG.
-  - 20 mm breit, 25 mm lang: 18 mm bis zur Naht und 7 mm in die Nahtzugabe.
-  - Scharnierstift Ø 2 mm, 18 mm neben der Naht, parallel zur Naht.
-  - Unterseite Moosgummi 1 mm.
-  - Je ein Mikroservo mit Metallgetriebe auf der Grundplatte, Gestänge aus Federstahldraht 1 mm.
-  - Hochgeklappt steht der Finger senkrecht, 18 mm links der Naht, und läuft neben dem Fuß
-    vorbei. Der Fuß ist 9 mm breit je Seite; es bleiben 9 mm Luft.
-- **Klappzeitpunkte:** siehe `kennwerte.json`. Finger 1 ist von Beginn an oben, Finger 11
-  klappt bei Stich 71. Die Spalte `finger_oben` der Bahntabelle nennt je Stich die Anzahl.
-- **Höhe:** Die Platte liegt über den Ärmel auf dem Trennblech auf, mit 3–5 N Andruck. Den
-  Z-Zylinder dafür auf niedrigen Druck regeln (0,5–1 bar) oder eine Druckfeder einsetzen.
-- **Kein Vakuum.** Die Platte hält den Ärmel durch Reibung, nicht durch Unterdruck. Eine
-  Saugplatte wird erst gebraucht, wenn die Zuführung den Ärmel selbst aus einem Magazin holt.
+- **Ärmelplatte:** Aluminium 5 mm oder PETG 6 mm, Kontur nach `aermelplatte.svg`. Unterseite mit
+  Moosgummi 1 mm beklebt. Hinter der Saumkante trägt eine Lasche den Anlenkpunkt. Andruck 3–5 N
+  über den Z-Zylinder (0,5–1 bar) oder eine Druckfeder. Kein Vakuum.
+- **Dosierrolle:** Nabe Ø 10 mm mit Silikonschlauch, zusammen Ø 14 × 6 mm. Aufstandspunkt 21 mm
+  vor und 1 mm links der Nadel. Dieser Ort bleibt fest, nur der Winkel ändert sich.
+- **Antrieb:** NEMA 8 oder 11 mit TMC2209 auf der Gabel, Zahnriemen 1:1. Ein Stich sind
+  182 Schritte (1/16), ein Schritt 0,014 mm.
+- **Lenkung:** senkrechte Achse genau über dem Aufstandspunkt, Digitalservo ± 35°. Die Bahntabelle
+  gibt 0 bis −8° vor, die Kamera regelt bis ± 25° dazu.
+- **Andruck:** Zugfeder am Schwenkarm, 1–1,5 N an der Rolle, mit der Kofferwaage einstellen. In
+  der Simulation reichen 0,5–2 N.
+- **Heben:** Ein Hubmagnet hebt Rolle und Deckplatte gemeinsam 15 mm zum Auflegen. Ohne Strom
+  drückt die Feder sie nach unten.
+- **Lage:** Der Schwenkarm kommt von vorn rechts vom Gestell. Er bleibt mindestens 10 mm über
+  dem Tisch, weil der Träger darunter durchschwenkt.
+- **Bauhöhe:** unter dem Nähkopf höchstens so hoch wie der gemessene Freiraum minus 5 mm (K15).
+  Geplant sind rund 50 mm.
+- **Kamera:** USB-Kamera mit Global Shutter, mindestens 100 Bilder/s. Sie blickt von rechts durch
+  die klare Deckplatte auf den Streifen X +4 … +16 mm, Y −40 … −20 mm. Das Streifenlicht liegt
+  flach daneben. So wirft die Kante einen Schatten, auch bei gleicher Stofffarbe.
+
+Der Dosierkopf ist hier so weit festgelegt, dass Teile bestellt und die Versuche der Stufe 3a
+gemacht werden können. Werkstattzeichnungen wie in Stufe 1 fehlen noch: Sie hängen vom
+gemessenen Freiraum unter dem Nähkopf ab.
 
 ### 10.3 Achsen
 
@@ -442,28 +505,48 @@ Folgerungen:
   Alu-Rechteckrohr reicht über den Körper zum Anlenkpunkt.
 - Der Anlenkpunkt bleibt mindestens 72 mm vom Nähkopf entfernt.
 
-### 10.4 Ärmel auflegen (Stufe 3)
-1. Platte angehoben, alle Finger oben.
-2. Ärmel von Hand auf das Trennblech legen, rechte Seite nach unten. Die Sollkontur für
-   Stich 0 ist auf dem Blech angezeichnet; zwei Linienlaser zeigen die Kugelnaht.
-3. Platte senkt ab, Finger 2–11 klappen herunter.
-4. Ab Stufe 4 misst eine Kamera die Lage und korrigiert die Startpose.
+### 10.4 Ärmel vorbereiten und auflegen (Stufe 3)
+1. Schablone `teilstriche.svg` auf die linke Stoffseite legen und die 43 Teilstriche in der
+   Nahtzugabe mit dem feinen auswaschbaren Stift ziehen. Sie verschwinden in der Naht.
+2. Nur die 15 mm an der Schnittkante mit Sprühstärke einsprühen und trocken bügeln.
+3. Ladeschublade nach vorn ziehen, Deckplatte und Rolle sind angehoben.
+4. Ärmel auf das Trennblech legen, rechte Seite nach unten, auf die angezeichnete Kontur.
+5. Schublade einschieben, bis der Magnet hält und der Mikroschalter schließt.
+6. Platte, Deckplatte und Rolle senken ab. Die Kamera misst die Lage und die Zuführung rückt den
+   Ärmel zurecht. Das dauert etwa 0,6 s und gleicht in der Simulation bis 5 mm quer und 3 mm
+   längs aus.
 
 ---
 
-## 11. Trennblech
+## 11. Trennblech, Deckplatte und Ladeschublade
 
+**Trennblech**
 - **Material:** Federstahl 1.4310, 0,3 mm, blank. Oberseite polieren.
 - **Kontur:** nach `trennblech.svg`. Sie entspricht der Fläche, die der Ärmel vor dem Fuß
   überstreicht, plus 8 mm Rand: etwa 22 × 20 cm, links vor der Nadel.
 - **Hinterkante:** gerade, 16 mm vor der Nadel, 30° angefast und poliert.
-- **Lage:** Das Blech liegt lose auf dem Körper. Es wird nur an der Vorderkante gehalten, von
-  oben, damit der Träger darunter durchläuft.
-- **Halter:** Alu-Flach von der Vorderkante des Gestells, zwei Rändelschrauben, in der Höhe
-  einstellbar. Das Blech muss sich um 1–2 mm heben können.
 - **Unterseite:** PTFE-Folie, damit der Körper darunter gleitet.
-- **Anzeichnen:** die Kontur des Ärmels bei Stich 0 mit einem feinen Stift auf die Oberseite
-  übertragen (Maße aus `bahn_aermel.csv`, erste Zeile).
+- **Lage:** Das Blech liegt lose auf dem Körper und kann sich 1–2 mm heben.
+
+**Ladeschublade**
+- Das Blech hängt vorn an einem Schlitten auf zwei Miniaturschienen MGN9 und fährt mindestens
+  250 mm nach vorn. Aufgelegt wird also vor der Maschine, nicht unter der Nadel.
+- Endlage mit Feingewindeschraube auf 16 ± 0,2 mm vor der Nadel einstellen.
+- **Der Mikroschalter gibt das Nähen frei.** Ohne eingeschobenes Blech läuft die Maschine nicht.
+- Ab Stufe 4 lohnt ein zweites Blech: auflegen, während die Maschine näht.
+
+**Deckplatte**
+- **Material:** Polycarbonat klar, 1 mm, Kontur nach `deckplatte.svg`. Die Vorderkante 5 mm um
+  30° nach oben biegen, damit der Ärmel einläuft.
+- **Lage:** 1 mm über dem Trennblech, vom Fuß bis 150 mm vor die Nadel. Sie hängt am Schwenkarm
+  des Dosierkopfs. Neben der wandernden Ärmelplatte bleiben 3 mm Luft.
+- **Zweck:** Sie soll das Einrollen der Schnittkante verhindern. Das bildet die Simulation nicht ab,
+  Stufe 3a muss es zeigen. Im Modell nähen Platten bis 75 mm und bis 150 mm gleich gut; ganz ohne
+  Deckplatte verliert 1 von 12 Fällen zwei Stiche. Die lange Form liegt schon vor dem ersten Stich
+  auf fast der ganzen Kante.
+
+**Anzeichnen:** die Kontur des Ärmels bei Stich 0 mit einem feinen Stift auf das Blech
+übertragen (Maße aus `bahn_aermel.csv`, erste Zeile).
 
 ---
 
@@ -483,11 +566,29 @@ jede Millisekunde:
   s     ← (n + f(φ)) · Stichlänge            # f(φ): kalibrierter Vorschubverlauf 0…1 je Stich
   k     ← s / Stichlänge                     # Zeile der Bahntabelle (gebrochen)
   Soll  ← lineare Interpolation in bahn_aermel.csv bei k
-            (greif_x, greif_y, koerper_theta, zufuehr_x, zufuehr_y, aermel_theta)
+            (greif_x, greif_y, koerper_theta, zufuehr_x, zufuehr_y, aermel_theta,
+             rolle_schritte, rolle_lenk)
   Achsen ← Soll                              # Schritte erzeugen
-  wenn k ≥ Klappstich von Finger i:  Servo i auf „oben“
+  Rolle  ← rolle_schritte · (1 + e)          # e: Korrektur aus der Bildauswertung
+  Servo  ← rolle_lenk + a                    # a: Lenkkorrektur aus der Bildauswertung
+
+je Bild (zwei je Stich, vom Drehgeber ausgelöst):
+  Kante  ← Abstand der Schnittkante auf der Messlinie
+  s_ist  ← Nummer und Lage des letzten Teilstrichs   # wie viel Ärmel ist durch?
+  a      ← K_L · (Kante − 10 mm),            begrenzt auf ± 25°
+  e      ← PI-Regler (s_soll(k) − s_ist),    begrenzt auf ± 10 %
+  Protokoll ← k, s_soll, s_ist, Kante, a, e
+  Kante nicht gefunden oder Strich fehlt:  a und e halten, Teil auf „prüfen“
 ```
 
+![Regelkreise](bilder/prototyp/abb9-regelung.svg)
+
+*Abbildung 9: Zwei Regelkreise mit einer Kamera.*
+
+- **Startwerte der Regler** aus der Simulation: Lenkung 7° je Millimeter Kantenfehler, Mehrweite
+  4 % je Millimeter Rückstand.
+- **Bildverarbeitung:** läuft auf dem PC. Ein Bild Verzögerung (75 ms bei 400 Stichen/min) ist
+  eingerechnet.
 - **Stichlänge:** Es zählt die **gemessene** Stichlänge mit Träger und Stoff, nicht der Wert
   am Stellrad (Risiko K3). Sie wird in Stufe 2 über 80 Stiche bestimmt.
 - **Vorschub:** f(φ) ist außerhalb des Transportfensters konstant. Die Achsen bewegen sich
@@ -497,14 +598,21 @@ jede Millisekunde:
 - **Überwachung:**
   - Lageabweichung einer Achse über 0,3 mm: Sollwert auf „Ruhe“, Nadel unten.
   - Fehlende Drehgeber-Impulse bei Sollwert „Nähen“: Stopp.
+  - Trennblech nicht eingeschoben (Mikroschalter offen): kein Start.
+  - Fuß angehoben: Dosierrolle auf 0° stellen, damit sie am Fuß vorbeikommt.
+- **Nahtprotokoll:** Zu jedem Teil entsteht eine Zeile je Stich mit Soll, Ist und Korrektur. Liegt
+  der Mehrweitenfehler über 2 mm oder die Kante mehr als 1,5 mm daneben, wird das Teil gemeldet.
+- **Lernen (Stufe 4):** Der Mittelwert der Korrekturen über die letzten fünf Teile wandert in die
+  Bahntabelle. So muss die Regelung beim nächsten Teil weniger eingreifen.
 
 ### 12.2 Ablauf eines Zyklus
 1. Träger mit Körper von Hand an die Kupplung legen; Z senkt ab, der Magnet hält.
 2. Portal fährt den Nahtanfang 40 mm vor die Nadel und schiebt ihn unter den angehobenen Fuß.
-3. Ärmel auflegen, Platte senkt ab, Finger herunter.
+3. Ladeschublade einschieben. Platte, Deckplatte und Rolle senken ab, Kamera richtet den Ärmel
+   aus (0,6 s).
 4. Fuß ab, 0,2 s warten.
 5. Sollwert „Nähen“. Das elektronische Getriebe läuft bis 83 Stiche, dann Sollwert „Ruhe“.
-6. Nadel hoch, Fuß hoch, restliche Finger hoch, Platte hebt ab und fährt zurück.
+6. Nadel hoch, Fuß hoch, Rolle, Deckplatte und Platte heben ab, die Zuführung fährt zurück.
 7. Portal fährt den Träger nach hinten heraus.
 
 ### 12.3 Alternative zur eigenen Firmware
@@ -516,32 +624,36 @@ Schritterzeugung, braucht aber Einarbeitung in die Konfiguration.
 
 ## 13. Einkauf
 
-Die vollständige Liste mit 98 Positionen, Spezifikationen und Richtpreisen steht in
+Die vollständige Liste mit 107 Positionen, Spezifikationen und Richtpreisen steht in
 [prototyp-einkaufsliste.md](prototyp-einkaufsliste.md), als Tabelle in
 `prototyp/einkaufsliste.csv`.
 
 | Gruppe | Pflichtteile |
 |---|---|
-| A – Nähmaschine: Zubehör und Verbrauch | 58–115 € |
+| A – Nähmaschine: Zubehör und Verbrauch | 74–155 € |
 | B – Maschinenanbau: Fußlüftung, Pedal, Drehgeber | 188–431 € |
 | C – Gleitfläche und Gestell | 237–438 € |
 | D – Werkstückträger und Kalibrierplatte | 74–141 € |
 | E – Körperportal | 491–1 126 € |
-| F – Ärmelzuführung | 456–1 097 € |
-| G – Trennblech | 23–52 € |
+| F – Ärmelzuführung mit Dosierkopf | 476–1 137 € |
+| G – Trennblech, Ladeschublade, Deckplatte | 49–109 € |
 | H – Steuerung und Elektrik | 383–820 € |
 | I – Pneumatik-Versorgung | 36–65 € |
-| J – Messen, Einrichten, Stufe 4 | 131–281 € |
-| **Gesamt** | **2 077–4 565 €** |
+| J – Messen, Einrichten, Kamera | 133–288 € |
+| **Gesamt** | **2 141–4 709 €** |
 
-Optionale Teile (Kompressor, Multimeter, Laserzuschnitte, Zustimmtaster, Laser-Distanzsensor)
-kommen mit 348–773 € hinzu. Die Preise sind Schätzungen. Die untere Grenze gilt für Importware
+Der neue Plan kostet damit rund 65–145 € mehr als der bisherige. Die elf Finger mit Servos
+fallen weg; Dosierkopf, Ladeschublade, Deckplatte und dehnbarer Faden kommen hinzu.
+
+Optionale Teile (Kompressor, Multimeter, Laserzuschnitte, Zustimmtaster, zweites Trennblech)
+kommen mit 263–568 € hinzu. Die Preise sind Schätzungen. Die untere Grenze gilt für Importware
 vom Marktplatz, die obere für Markenware vom Fachhandel.
 
 **Reihenfolge der Bestellung:** Die Spalte „ab Stufe“ erlaubt, schrittweise zu kaufen. Für
 Stufe 1 genügen 517–1 062 €; die Teileliste steht in der
-[Bauanleitung Stufe 1](stufe1-bauanleitung.md). Die Antriebe der Zuführung (Gruppe F) erst nach
-Stufe 3a bestellen.
+[Bauanleitung Stufe 1](stufe1-bauanleitung.md). Aus Gruppe F zuerst nur den
+Dosierkopf bestellen (Rolle, Schrittmotor NEMA 8, Lenkservo, Schwenkarm). Die großen Antriebe
+der Zuführung erst nach Stufe 3b.
 
 ---
 
@@ -567,35 +679,51 @@ Schritte M0–M9:
 9. Körper auf den Träger, Naht bei 200 Stichen/min. Stichlänge über 80 Stiche messen und in
    die Steuerung übernehmen. Dann Abweichung von der Sollinie an 10 Stellen messen.
 
-**Stufe 3a**
+**Stufe 3a – am Handrad, ohne Kamera**
 
-10. Trennblech einbauen. Träger mit Körper von Hand darunter durchschieben.
-11. Platte mit Fingern an einem festen Halter über das Blech setzen. Ärmel auflegen, Platte
-    von Hand verschieben: Der Ärmel muss ohne Schlupf folgen, der Körper darunter liegen
-    bleiben.
-12. Maschine am Handrad drehen, Finger von Hand nacheinander hochklappen. Sie laufen frei am
-    Fuß vorbei.
+10. Ladeschublade und Trennblech einbauen, Endlage einstellen. Träger mit Körper von Hand
+    darunter durchschieben.
+11. Dosierkopf und Deckplatte einbauen, Andruck 1–1,5 N einstellen.
+12. **Streifenversuch:** Jerseystreifen 30 × 3 cm mit Strichen alle 10 mm auf das Blech legen.
+    Rolle 200 mm fahren lassen, tatsächlichen Weg messen. Zehnmal. Ziel: 200 ± 4 mm, Streuung
+    ≤ 2 mm. Ergebnis als Rollenumfang in die Steuerung übernehmen.
+13. Rolle um 10° lenken und 100 mm fahren: Der Streifen muss sich um etwa 17 mm seitlich
+    versetzen, ohne Falten.
+14. Maschine am Handrad drehen, Ärmel mit Rolle zuführen. Kante und Ecke bleiben unter der
+    Deckplatte flach.
+
+**Stufe 3b – am Handrad, mit Kamera**
+
+15. Kamera und Streifenlicht einbauen, Maßstab mit einem Stück Millimeterpapier bestimmen.
+16. 100 Bilder beim Drehen von Hand aufnehmen. Mindestens 95 % der Striche und jede Kante müssen
+    erkannt werden. Mit hellem und dunklem Stoff prüfen.
+17. Regler einschalten. Ärmel absichtlich 2 mm verlegen: Die Kante muss nach etwa 10 mm Naht
+    wieder innerhalb ± 0,5 mm liegen.
 
 **Stufe 3**
 
-13. Zuführung aufbauen, Bahn trocken abfahren.
-14. Ärmel mit Passzeichen annähen. Messen:
+18. Zuführung aufbauen, Bahn trocken abfahren.
+19. Ärmel mit Passzeichen annähen, erst ohne, dann mit Regelung. Messen:
     - Stiche durch beide Lagen (von der Rückseite zählen),
     - Versatz der Passzeichen (zeigt die Verteilung der Mehrweite),
-    - Abstand Ärmelnaht ↔ Kugelnaht-Linie.
-15. Zuführverhältnis in Schritten von 0,5 % nachstellen, bis die Passzeichen treffen.
+    - Abstand Ärmelnaht ↔ Kugelnaht-Linie,
+    - Übereinstimmung mit dem Nahtprotokoll der Kamera.
+20. **Dehnprobe:** 10 cm der fertigen Naht fünfmal auf 14 cm ziehen. Kein Faden darf reißen. Reißt
+    er, Fadenspannung senken, Stichlänge verkürzen oder auf eine Überwendlichmaschine wechseln.
 
 ---
 
 ## 15. Messprotokoll (je Teil)
 
-| Größe | Soll (Simulation, Klappfinger, ohne Obertransport) | Messung |
+| Größe | Soll (Simulation, Dosierrolle geregelt) | Messung |
 |---|---|---|
 | Stiche durch beide Lagen | 83 / 83 | |
-| Abweichung Körper Ø / max. | ≤ 0,2 / ≤ 0,9 mm | |
-| Abweichung Ärmel Ø / max. | ≤ 0,45 / ≤ 1,4 mm | |
-| Mehrweite gesamt | 3,0 % (Soll 2,9 %) | |
-| Versatz der Passzeichen | ≤ 2 mm | |
+| Abweichung Körper Ø / max. | ≤ 0,5 / ≤ 3,5 mm | |
+| Abweichung Ärmel Ø / max. (ohne die letzten 10 mm) | ≤ 0,55 / ≤ 1,7 mm | |
+| Mehrweite gesamt | 1,8–4,5 % (Soll 2,9 %) | |
+| Versatz der Passzeichen | ≤ 3 mm | |
+| gemessener Weg der Kamera gegen Passzeichen | ≤ 1 mm Unterschied | |
+| Dehnprobe 10 → 14 cm, fünfmal | kein Fadenriss | |
 | Falten in der Naht | keine | |
 | gemessene Stichlänge | 2,5 mm | |
 | Zykluszeit Nähen | ≈ 12,5 s bei 400 Stichen/min | |
@@ -612,6 +740,8 @@ das Modell nachgeschärft werden: Reibwerte, Fußbremse, Biegesteifigkeit des Je
 - Beim Einrichten alle Achsen auf ≤ 20 mm/s begrenzen.
 - Hände nie im Bereich von Nadel und Fuß, solange die Steuerung aktiv ist. Ein Zustimmtaster
   hilft bei den Testläufen.
+- Aufgelegt wird nur bei herausgezogener Ladeschublade. Der Mikroschalter ersetzt keine
+  Schutzeinrichtung, er verhindert nur den versehentlichen Start.
 - Pneumatik mit dem Druckregler auf das Nötige begrenzen (Fußlüftung nach Kennwerten, meist 2–3 bar).
 - Für einen Prototyp im Eigengebrauch reicht diese Grundabsicherung. Wird die Anlage von
   Dritten bedient oder weitergegeben, gelten Maschinenrichtlinie bzw. Maschinenverordnung mit
@@ -620,5 +750,6 @@ das Modell nachgeschärft werden: Reibwerte, Fußbremse, Biegesteifigkeit des Je
 ---
 
 *Zugehörige Simulation:* Szenario „T-Shirt, Ärmel einsetzen“ ([aermel-einsetzen.md](aermel-einsetzen.md)).
-Die Varianten der Ärmelplatte lassen sich über die Optionen `feederSlot`, `feederCell`,
-`feederFingerW`, `feederFingerDepth` und `topFeed` der Simulation nachrechnen.
+Die Varianten der Ärmelführung lassen sich mit `node tools/aermel-varianten.mjs` und über die
+Optionen `feederWheel`, `easeControl`, `feederBlade`, `feederSlot`, `feederFingerW`, `topFeed` und
+`stoer` der Simulation nachrechnen.

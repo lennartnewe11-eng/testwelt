@@ -1,6 +1,6 @@
 // Fertigungsunterlagen und Abbildungen für den Prototyp „Ärmel einsetzen“ an einer Flachbett-
 // Steppstichmaschine (Zoje A6000). Alle Daten kommen aus demselben Modell wie die Simulation
-// (setInBody, fitSleeve, Mehrweitenprofil, Freigabelinie).
+// (setInBody, fitSleeve, Mehrweitenprofil).
 //
 //   node tools/prototyp-export.mjs [Ausgabeordner] [Bildordner]
 //        Standard: prototyp/  und  docs/bilder/prototyp/
@@ -27,11 +27,16 @@ const RPM = 400;                 // Drehzahl für die Geschwindigkeitsangaben
 const EASE_DIST = 0.4;           // Mittelwert des Mehrweitenprofils (wie im Modell)
 const SLOT = 0.016;              // halbe Schlitzbreite im Träger [m]
 const ALLOW = 0.01;              // Nahtzugabe [m]
-const RELEASE = 0.018;           // Freigabelinie vor der Nadel [m] (Finger klappen hier hoch)
 const SEP_EDGE = 0.016;          // Hinterkante des Trennblechs vor der Nadel [m] (= Fußspitze)
-const FINGER_W = 0.02;           // Breite eines Klappfingers entlang der Naht [m]
-const FINGER_DEPTH = 0.018;      // Finger reichen von der Scharnierlinie (so weit neben der Naht) …
-const FINGER_OVER = 0.007;       // … bis so weit über die Naht in die Nahtzugabe [m]
+const PLATE_OFF = 0.025;         // Kante der Ärmelplatte so weit neben der Kugelnaht [m]
+const WHEEL_D = 0.021;           // Dosierrolle: Aufstandspunkt so weit vor der Nadel [m] …
+const WHEEL_X = -0.001;          // … und so weit neben der Nadelbahn [m] (mittlere Lage der Nahtlinie dort)
+const WHEEL_DIA = 0.014;         // Durchmesser der Rolle [m]
+const WHEEL_STEPS = 3200;        // Mikroschritte je Umdrehung (1,8°, 1/16)
+const CAM_D = 0.027;             // Messlinie der Kamera vor der Nadel [m]
+const COVER = [0.014, 0.15];     // Deckplatte: von … bis so weit vor der Nadel [m]
+const COVER_X1 = 0.035;          // rechter Rand der Deckplatte [m]
+const TICK = 0.005;              // Abstand der Teilstriche auf der Ärmelkante [m]
 const COLUMN_R = 0.03;           // Radius der Senkrechtachse des Portals samt Kupplung [m]
 // Sperrbereiche der Maschine in Maschinenkoordinaten [m] (X0, X1, Y0, Y1) – an der eigenen
 // Maschine nachmessen (Draufsicht ab Nadel) und hier eintragen, dann das Skript neu ausführen.
@@ -115,25 +120,15 @@ const traj = [];
 // Punkt (u, v) eines Teils → Maschinenkoordinaten
 const toM = (pose, u, v) => { const c = Math.cos(pose.th), s = Math.sin(pose.th); return [pose.x + u * c + v * s, pose.y + u * s - v * c]; };
 
-// ================================================================ Ärmelplatte: Grundplatte und Klappfinger
+// ================================================================ Ärmelplatte (führt den Ärmel grob; die Naht selbst führt die Dosierrolle)
 // Normale der Kugelnaht, die in den Ärmel zeigt
 const capIn = (s) => { const { p, t } = pathAt(cap, s); let n = [-t[1], t[0]]; if (!pointInPolygon(sleeve.outline, p[0] + n[0] * 0.012, p[1] + n[1] * 0.012)) n = [-n[0], -n[1]]; return { p, n }; };
 const capOff = (s, d) => { const { p, n } = capIn(s); return [p[0] + n[0] * d, p[1] + n[1] * d]; };
-const fingers = [];
-for (let j = 0; j * FINGER_W < cap.length - 1e-4; j++) {
-  const s0 = j * FINGER_W + 0.0008, s1 = Math.min(cap.length, (j + 1) * FINGER_W) - 0.0008;
-  const pts = [];
-  for (let q = 0; q <= 4; q++) pts.push(capOff(s0 + ((s1 - s0) * q) / 4, -FINGER_OVER));
-  for (let q = 4; q >= 0; q--) pts.push(capOff(s0 + ((s1 - s0) * q) / 4, FINGER_DEPTH));
-  // klappt hoch, sobald sein vorderes Ende (s0) die Freigabelinie erreicht
-  const up = traj.find((T) => T.sS >= j * FINGER_W - RELEASE)?.k ?? 0;
-  fingers.push({ j, pts, up, hinge: [capOff(s0, FINGER_DEPTH), capOff(s1, FINGER_DEPTH)], c: capOff((s0 + s1) / 2, FINGER_DEPTH / 2) });
-}
-// Grundplatte: innen neben der Scharnierlinie, sonst Ärmelkontur − 3 mm
+// Grundplatte: endet PLATE_OFF neben der Kugelnaht, sonst Ärmelkontur − 4 mm
 let cxs = 0, cys = 0; for (const [x, y] of sleeve.outline) { cxs += x; cys += y; } cxs /= sleeve.outline.length; cys /= sleeve.outline.length;
 const capSet = new Set(sleeve.chains.aermelkugel.map((p) => p.join(',')));
 const hemPts = sleeve.outline.filter((p) => !capSet.has(p.join(','))).map(([x, y]) => { const dx = x - cxs, dy = y - cys, L = Math.hypot(dx, dy); return [x - (dx / L) * 0.004, y - (dy / L) * 0.004]; });
-const inner = []; for (let s = 0.004; s <= cap.length - 0.004; s += 0.004) inner.push(capOff(s, FINGER_DEPTH + 0.002));
+const inner = []; for (let s = 0.004; s <= cap.length - 0.004; s += 0.004) inner.push(capOff(s, PLATE_OFF));
 const dEnd = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 if (dEnd(inner.at(-1), hemPts[0]) > dEnd(inner.at(-1), hemPts.at(-1))) hemPts.reverse();
 const plate = [...inner, ...hemPts];
@@ -143,6 +138,28 @@ const sweepS = [];
 for (const T of traj) for (const [u, v] of sleeve.outline) sweepS.push(toM(T.S, u, v));
 let sep = clipBelowY(hull(sweepS), -SEP_EDGE);
 sep = clipBelowY(growConvex(sep, 0.008), -SEP_EDGE);
+
+// ================================================================ Dosierrolle: Lenkwinkel-Vorsteuerung und Drehweg je Stich
+// Die Kante läuft 21 mm vor der Nadel schon schräg. Der Stoff bewegt sich dort in Richtung der
+// Nahttangente; dieser Winkel (gegen +Y, gegen den Uhrzeigersinn positiv) ist die Vorsteuerung.
+for (const T of traj) {
+  const q = pathAt(cap, Math.min(cap.length, T.sS + WHEEL_D)), c = Math.cos(T.S.th), sn = Math.sin(T.S.th);
+  const tx = q.t[0] * c + q.t[1] * sn, ty = q.t[0] * sn - q.t[1] * c;     // Tangente (vom Einstich weg) in Maschinenkoordinaten
+  T.steer = Math.atan2(tx, -ty);
+  T.seamX = toM(T.S, q.p[0], q.p[1])[0];
+}
+// Deckplatte: linker Rand = am weitesten rechts liegende Kante der Ärmelplatte über alle Stiche + 3 mm
+const cover = [];
+{
+  const cell = 0.005, n = Math.round((COVER[1] - COVER[0]) / cell), max = new Array(n + 1).fill(-Infinity);
+  for (const T of traj) for (let s = T.sS; s <= cap.length; s += 0.002) {
+    const [X, Y] = toM(T.S, ...capOff(s, PLATE_OFF)), k = Math.round((-Y - COVER[0]) / cell);
+    if (k >= 0 && k <= n) max[k] = Math.max(max[k], X);
+  }
+  for (let k = 1; k <= n; k++) if (max[k] === -Infinity) max[k] = max[k - 1];
+  for (let k = 0; k <= n; k++) cover.push([Math.max(max[k], max[Math.min(n, k + 1)]) + 0.003, -(COVER[0] + k * cell)]);
+  cover.push([COVER_X1, -COVER[1]], [COVER_X1, -COVER[0]]);
+}
 
 // ================================================================ Anlenkpunkt der Ärmelzuführung (auf der Grundplatte)
 let bestF = null;
@@ -167,7 +184,8 @@ const obstacle = (X, Y, T) => Math.min(
   polyDist(sep, X, Y),
   segDist(X, Y, T.F[0], T.F[1], -0.6, T.F[1]) - 0.03,      // Ausleger der Zuführung nach links
   Math.hypot(X - T.F[0], Y - T.F[1]) - 0.045,              // Dreh- und Hubeinheit über dem Anlenkpunkt
-  polyDist(T.plateM, X, Y),                                // mitwandernde Ärmelplatte samt Fingern
+  polyDist(T.plateM, X, Y),                                // mitwandernde Ärmelplatte
+  polyDist(cover, X, Y) - 0.02,                            // Deckplatte und Dosierkopf
 );
 for (const T of traj) T.plateM = hull(sleeve.outline.map(([u, v]) => toM(T.S, u, v)));
 let bestG = null;
@@ -210,8 +228,12 @@ const FONT = 'font-family="Arial, Helvetica, sans-serif"';
 function svgDoc(title, items, note) {
   let minx = Infinity, maxx = -Infinity, miny = Infinity, maxy = -Infinity;
   for (const it of items) for (const [x, y] of it.pts) { minx = Math.min(minx, x); maxx = Math.max(maxx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); }
-  const pad = 0.02, W = Math.max(maxx - minx + 2 * pad, 0.2), H = maxy - miny + 2 * pad + 0.04;
-  const X = (x) => mm(x - minx + pad), Y = (y) => mm(y - miny + pad + 0.012);
+  // rechts Platz für überstehende Beschriftung, oben für den umbrochenen Hinweistext
+  const pad = 0.02, W = Math.max(maxx - minx + 2 * pad, 0.2, ...items.filter((it) => it.label).map((it) => (it.lx ?? it.pts[0][0]) - minx + pad + it.label.length * (it.fs || 4) * 0.52e-3 + 0.005));
+  const lines = [''];
+  for (const word of (note || '').split(' ')) { if ((lines.at(-1).length + word.length) * 1.62 > W * 1000 - 22) lines.push(''); lines[lines.length - 1] += (lines.at(-1) ? ' ' : '') + word; }
+  const top = 0.012 + (lines.length - 1) * 0.0045, H = maxy - miny + 2 * pad + 0.028 + top;
+  const X = (x) => mm(x - minx + pad), Y = (y) => mm(y - miny + pad + top);
   const g = items.map((it) => {
     const d = it.pts.map(([x, y], i) => `${i ? 'L' : 'M'}${X(x)},${Y(y)}`).join(' ') + (it.open ? '' : ' Z');
     return `<path d="${d}" fill="${it.fill || 'none'}" stroke="${it.stroke || '#000'}" stroke-width="${it.w || 0.3}"${it.dash ? ` stroke-dasharray="${it.dash}"` : ''}/>` + (it.label ? `<text x="${X(it.lx ?? it.pts[0][0])}" y="${Y(it.ly ?? it.pts[0][1])}" font-size="${it.fs || 4}" fill="${it.tc || '#000'}" ${FONT}>${it.label}</text>` : '');
@@ -220,7 +242,7 @@ function svgDoc(title, items, note) {
   const cross = `<path d="M${ox - 5},${oy} L${ox + 5},${oy} M${ox},${oy - 5} L${ox},${oy + 5}" stroke="#c00" stroke-width="0.3"/><text x="${ox + 2}" y="${oy - 2}" font-size="3" fill="#c00" ${FONT}>Ursprung</text>`;
   const sy = mm(H - 0.01);
   const scale = `<path d="M10,${sy} L110,${sy}" stroke="#000" stroke-width="0.6"/><path d="M10,${sy - 2} L10,${sy + 2} M110,${sy - 2} L110,${sy + 2}" stroke="#000" stroke-width="0.4"/><text x="10" y="${sy - 3}" font-size="3.5" ${FONT}>100 mm (Ausdruck in Originalgröße prüfen)</text>`;
-  const head = `<text x="10" y="8" font-size="5" font-weight="bold" ${FONT}>${title}</text>` + (note ? `<text x="10" y="14" font-size="3.2" ${FONT}>${note}</text>` : '');
+  const head = `<text x="10" y="8" font-size="5" font-weight="bold" ${FONT}>${title}</text>` + lines.map((l, i) => (l ? `<text x="10" y="${14 + i * 4.5}" font-size="3.2" ${FONT}>${l}</text>` : '')).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${mm(W)}mm" height="${mm(H)}mm" viewBox="0 0 ${mm(W)} ${mm(H)}">\n<rect width="100%" height="100%" fill="#fff"/>\n${head}\n${g}\n${cross}\n${scale}\n</svg>\n`;
 }
 const circle = (c, r, n = 32) => Array.from({ length: n }, (_, i) => [c[0] + r * Math.cos((2 * Math.PI * i) / n), c[1] + r * Math.sin((2 * Math.PI * i) / n)]);
@@ -254,14 +276,27 @@ await writeFile(join(out, 'trennblech.svg'), svgDoc('Trennblech (Federstahl 1.43
   { pts: [[FOOT[0], -FOOT[3]], [FOOT[1], -FOOT[3]], [FOOT[1], -FOOT[2]], [FOOT[0], -FOOT[2]]], stroke: '#c00', label: 'Nähfuß', lx: 0.012, ly: 0.0, tc: '#c00' },
 ], `Ursprung = Nadel, oben = hinten. Kontur = vom Ärmel überstrichene Fläche + 8 mm. Hinterkante ${(SEP_EDGE * 1000).toFixed(0)} mm vor der Nadel, 30° angefast. Befestigung an der Vorderkante von oben.`));
 
-await writeFile(join(out, 'aermelplatte.svg'), svgDoc(`Ärmelplatte: Grundplatte und ${fingers.length} Klappfinger (Draufsicht, Ärmelkoordinaten)`, [
+await writeFile(join(out, 'aermelplatte.svg'), svgDoc('Ärmelplatte (Draufsicht, Ärmelkoordinaten)', [
   { pts: sleeve.outline, dash: '1,1', stroke: '#999', label: 'Ärmel (Lage)', lx: cxs - 0.02, ly: cys + 0.03, tc: '#777' },
-  { pts: plate, w: 0.4, label: 'Grundplatte', lx: cxs - 0.02, ly: cys + 0.012 },
-  ...fingers.map((f) => ({ pts: f.pts, stroke: '#c00', w: 0.35, label: `F${f.j + 1} ↑${f.up}`, lx: f.c[0] - 0.008, ly: f.c[1] + 0.001, fs: 2.6, tc: '#c00' })),
+  { pts: plate, w: 0.4, label: 'Ärmelplatte', lx: cxs - 0.02, ly: cys + 0.012 },
   { pts: cap.points, open: true, dash: '2,1.5', stroke: '#06c', label: 'Kugelnaht', lx: cap.points[0][0] - 0.002, ly: cap.points[0][1] - 0.012, tc: '#06c' },
   ...(F.tab > 0 ? [{ pts: [[F.u - 0.025, F.v - F.tab - 0.01], [F.u + 0.025, F.v - F.tab - 0.01], [F.u + 0.025, F.v + 0.02], [F.u - 0.025, F.v + 0.02]], w: 0.4, label: 'Lasche', lx: F.u + 0.028, ly: F.v + 0.012 }] : []),
   { pts: circle([F.u, F.v], 0.006), stroke: '#080', w: 0.4, label: 'Anlenkpunkt (θ-Achse)', lx: F.u + 0.009, ly: F.v + 0.002, tc: '#080' },
-], `F1…F${fingers.length}: Klappfinger ${(FINGER_W * 1000).toFixed(0)} mm breit, Scharnier ${(FINGER_DEPTH * 1000).toFixed(0)} mm neben der Naht; „↑k“ = klappt bei Stich k hoch. Unterseite von Platte und Fingern: Silikon-Moosgummi 1 mm.`));
+], `Endet ${(PLATE_OFF * 1000).toFixed(0)} mm neben der Kugelnaht und läuft damit am Nähfuß und an der Deckplatte vorbei. Unterseite: Silikon-Moosgummi 1 mm.`));
+
+await writeFile(join(out, 'deckplatte.svg'), svgDoc('Deckplatte (Polycarbonat klar, 1 mm) – Draufsicht in Maschinenkoordinaten', [
+  { pts: cover.map(([x, y]) => [x, -y]), w: 0.4, label: 'Deckplatte', lx: -0.012, ly: 0.1 },
+  { pts: [[WHEEL_X - 0.007, WHEEL_D - 0.01], [WHEEL_X + 0.007, WHEEL_D - 0.01], [WHEEL_X + 0.007, WHEEL_D + 0.01], [WHEEL_X - 0.007, WHEEL_D + 0.01]], stroke: '#c00', w: 0.4, label: 'Fenster 14 × 20 für die Dosierrolle', lx: 0.04, ly: WHEEL_D, tc: '#c00' },
+  { pts: [[0.004, CAM_D], [0.03, CAM_D]], open: true, stroke: '#080', dash: '1.5,1', label: `Messlinie der Kamera, ${(CAM_D * 1000).toFixed(0)} mm vor der Nadel`, lx: 0.04, ly: CAM_D + 0.008, tc: '#080' },
+  { pts: [[FOOT[0], -FOOT[3]], [FOOT[1], -FOOT[3]], [FOOT[1], 0.012], [FOOT[0], 0.012]], stroke: '#999', label: 'Nähfuß (Zehen auf 12 mm gekürzt)', lx: 0.012, ly: 0.0, tc: '#777' },
+], `Ursprung = Nadel, oben = hinten. Liegt mit 1 mm Luft über dem Trennblech und lässt neben der wandernden Ärmelplatte 3 mm frei. Vorderkante 5 mm um 30° nach oben biegen (Einlauf).`));
+
+// Schablone für die Teilstriche auf der Kugelkante (in der Nahtzugabe, von der Kamera gelesen)
+const ticks = [];
+for (let i = 0; i * TICK <= cap.length + 1e-6; i++) { const { p, n } = capIn(i * TICK), L = i % 10 === 0 ? 0.008 : 0.005; ticks.push({ pts: [[p[0] - n[0] * 0.001, p[1] - n[1] * 0.001], [p[0] - n[0] * (0.001 + L), p[1] - n[1] * (0.001 + L)]], open: true, stroke: '#c00', w: 0.5, ...(i % 10 === 0 ? { label: String(i * 5), lx: p[0] + n[0] * 0.004 - 0.003, ly: p[1] + n[1] * 0.004 + 0.001, fs: 3, tc: '#c00' } : {}) }); }
+await writeFile(join(out, 'teilstriche.svg'), svgDoc('Strichschablone für die Ärmelkante (1:1, aus 0,5 mm PETG oder Karton schneiden)', [
+  { pts: sleeve.outline, w: 0.4 }, { pts: cap.points, open: true, dash: '2,1.5', stroke: '#06c' }, ...ticks,
+], `Teilstriche alle ${(TICK * 1000).toFixed(0)} mm Nahtlänge, ${ticks.length} Stück, lang alle 50 mm. Sie liegen in der Nahtzugabe und verschwinden in der Naht.`));
 
 // Kalibrierplatte: Trägerkontur mit drei Nadellöchern auf der Armlochnaht (Anfang, Mitte, Ende)
 const calS = [0, armhole.length / 2, armhole.length].map((s) => pathAt(armhole, s).p);
@@ -276,11 +311,12 @@ await writeFile(join(out, 'kalibrierplatte.svg'), svgDoc('Kalibrierplatte (wie T
 
 // ================================================================ Bahntabelle und Kennwerte
 const deg = (a) => ((a * 180) / Math.PI).toFixed(2), m2 = (v) => (v * 1000).toFixed(2);
-const rows = ['stich;s_koerper_mm;s_aermel_mm;verhaeltnis;koerper_x_mm;koerper_y_mm;koerper_theta_grad;aermel_x_mm;aermel_y_mm;aermel_theta_grad;greif_x_mm;greif_y_mm;zufuehr_x_mm;zufuehr_y_mm;finger_oben'];
-for (const T of traj) rows.push([T.k, m2(T.sB), m2(T.sS), T.r.toFixed(4), m2(T.B.x), m2(T.B.y), deg(T.B.th), m2(T.S.x), m2(T.S.y), deg(T.S.th), m2(T.G[0]), m2(T.G[1]), m2(T.F[0]), m2(T.F[1]), fingers.filter((f) => f.up <= T.k).length].join(';'));
+const rows = ['stich;s_koerper_mm;s_aermel_mm;verhaeltnis;koerper_x_mm;koerper_y_mm;koerper_theta_grad;aermel_x_mm;aermel_y_mm;aermel_theta_grad;greif_x_mm;greif_y_mm;zufuehr_x_mm;zufuehr_y_mm;rolle_schritte;rolle_lenk_grad'];
+for (const T of traj) rows.push([T.k, m2(T.sB), m2(T.sS), T.r.toFixed(4), m2(T.B.x), m2(T.B.y), deg(T.B.th), m2(T.S.x), m2(T.S.y), deg(T.S.th), m2(T.G[0]), m2(T.G[1]), m2(T.F[0]), m2(T.F[1]), Math.round((T.sS / (Math.PI * WHEEL_DIA)) * WHEEL_STEPS), deg(T.steer)].join(';'));
 await writeFile(join(out, 'bahn_aermel.csv'), rows.join('\n') + '\n');
 
 const dtS = 60 / RPM, rng = (f) => [Math.min(...traj.map(f)), Math.max(...traj.map(f))].map((v) => +(v * 1000).toFixed(0));
+const rng1 = (f) => [Math.min(...traj.map(f)), Math.max(...traj.map(f))].map((v) => +(v * 1000).toFixed(1));
 let vB = 0, wB = 0, vS = 0, wS = 0;
 for (let k = 1; k < traj.length; k++) {
   const a = traj[k - 1], b = traj[k];
@@ -289,7 +325,7 @@ for (let k = 1; k < traj.length; k++) {
 }
 const summary = {
   stichlaenge_mm: STITCH * 1000, stiche: N, armlochnaht_mm: +(armhole.length * 1000).toFixed(1), kugelnaht_mm: +(cap.length * 1000).toFixed(1),
-  mehrweite_prozent: +(ease * 100).toFixed(2), schlitz_mm: SLOT * 1000, freigabe_mm: RELEASE * 1000, trennblech_hinterkante_mm: SEP_EDGE * 1000,
+  mehrweite_prozent: +(ease * 100).toFixed(2), schlitz_mm: SLOT * 1000, trennblech_hinterkante_mm: SEP_EDGE * 1000,
   drehung_koerper_grad: +deg(traj.at(-1).B.th - traj[0].B.th), drehung_aermel_grad: +deg(traj.at(-1).S.th - traj[0].S.th),
   griffpunkt_traeger_mm: [+(G.u * 1000).toFixed(0), +(G.v * 1000).toFixed(0)], griff_lasche_mm: +(G.tab * 1000).toFixed(0), griff_abstand_min_mm: +(G.clr * 1000).toFixed(0),
   griff_hebelarm_max_mm: +(G.lever * 1000).toFixed(0), griff_weg_x_mm: rng((T) => T.G[0]), griff_weg_y_mm: rng((T) => T.G[1]),
@@ -298,7 +334,15 @@ const summary = {
   traeger_ueberstreicht_x_mm: [+(sweepB.x0 * 1000).toFixed(0), +(sweepB.x1 * 1000).toFixed(0)], traeger_ueberstreicht_y_mm: [+(sweepB.y0 * 1000).toFixed(0), +(sweepB.y1 * 1000).toFixed(0)],
   staender_frei: sweepB.x1 < COLUMN_X - 0.02,
   [`v_max_bei_${RPM}`]: { portal_mm_s: +(vB * 1000).toFixed(1), koerper_grad_s: +deg(wB), zufuehrung_mm_s: +(vS * 1000).toFixed(1), aermel_grad_s: +deg(wS) },
-  klappfinger: fingers.map((f) => ({ finger: `F${f.j + 1}`, hoch_bei_stich: f.up })),
+  dosierrolle: {
+    abstand_nadel_mm: WHEEL_D * 1000, neben_nadelbahn_mm: WHEEL_X * 1000, durchmesser_mm: WHEEL_DIA * 1000,
+    schritte_je_stich: +((STITCH / (Math.PI * WHEEL_DIA)) * WHEEL_STEPS).toFixed(1), weg_je_schritt_mm: +((Math.PI * WHEEL_DIA * 1000) / WHEEL_STEPS).toFixed(4),
+    lenk_vorsteuerung_grad: [+Math.min(...traj.map((T) => +deg(T.steer))).toFixed(1), +Math.max(...traj.map((T) => +deg(T.steer))).toFixed(1)], lenk_regelung_grad: 25,
+    nahtlinie_am_rollenort_mm: rng1((T) => T.seamX),
+  },
+  messlinie_kamera_mm: CAM_D * 1000, teilstriche: ticks.length,
+  deckplatte_mm: { x: [+(Math.min(...cover.map((p) => p[0])) * 1000).toFixed(0), COVER_X1 * 1000], y: [-COVER[1] * 1000, -COVER[0] * 1000] },
+  aermelplatte_neben_naht_mm: PLATE_OFF * 1000,
 };
 await writeFile(join(out, 'kennwerte.json'), JSON.stringify(summary, null, 2) + '\n');
 await rm(join(out, 'vakuumplatte.svg'), { force: true });
@@ -337,14 +381,14 @@ const arrow = '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" marke
   for (const [T, op, dash] of [[T1, 0.4, '6,4'], [T0, 1, '']]) s += `<path d="${partM(V, T.S, sleeve.outline)}" fill="${C.sleeve}" fill-opacity="${0.25 * op}" stroke="${C.sleeve}" stroke-width="1.6" stroke-opacity="${op}" stroke-dasharray="${dash}"/>`;
   s += `<path d="${pathM(V, traj.map((T) => T.G), false)}" fill="none" stroke="${C.grip}" stroke-width="2.2"/><circle cx="${V.X(T0.G[0])}" cy="${V.Y(T0.G[1])}" r="${COLUMN_R * V.sc}" fill="${C.grip}" fill-opacity="0.15" stroke="${C.grip}"/><circle cx="${V.X(T1.G[0])}" cy="${V.Y(T1.G[1])}" r="${COLUMN_R * V.sc}" fill="none" stroke="${C.grip}" stroke-dasharray="4,3"/>`;
   s += `<path d="${pathM(V, traj.map((T) => T.F), false)}" fill="none" stroke="${C.feed}" stroke-width="2.2"/><path d="M${V.X(T0.F[0])},${V.Y(T0.F[1])} L${V.X(sweepB.x0 - 0.03)},${V.Y(T0.F[1])}" stroke="${C.feed}" stroke-width="6" stroke-opacity="0.35"/><circle cx="${V.X(T0.F[0])}" cy="${V.Y(T0.F[1])}" r="7" fill="${C.feed}"/>`;
-  s += `<path d="M${V.X(-0.2)},${V.Y(-RELEASE)} L${V.X(0.065)},${V.Y(-RELEASE)}" stroke="${C.grip}" stroke-dasharray="2,3"/>`;
+  s += `<path d="${pathM(V, cover)}" fill="#5b4bb5" fill-opacity="0.10" stroke="#5b4bb5" stroke-width="1.3"/><circle cx="${V.X(WHEEL_X)}" cy="${V.Y(-WHEEL_D)}" r="4" fill="#5b4bb5"/>`;
   // Beschriftung
   const lab = (x, y, t, c = C.ink, anchor = 'start') => `<text x="${V.X(x)}" y="${V.Y(y)}" fill="${c}" text-anchor="${anchor}">${t}</text>`;
   s += lab(0.06, -0.3, 'Körper auf Träger (Start)', C.body, 'middle') + lab(-0.02, 0.4, 'Körper (Ende, gestrichelt)', C.body, 'middle');
   s += lab(T0.S.x - 0.03, T0.S.y - 0.125, 'Ärmel (Start)', C.sleeve) + lab(T1.S.x - 0.24, T1.S.y + 0.05, 'Ärmel (Ende)', C.sleeve);
   s += lab(sep[0][0] - 0.085, -0.19, 'Trennblech', '#4f5b63');
   s += lab(T0.G[0] + 0.04, T0.G[1] + 0.004, 'Griffpunkt Portal (Start)', C.grip) + lab(T1.G[0] + 0.04, T1.G[1] + 0.03, 'Griffpunkt (Ende)', C.grip);
-  s += lab(sweepB.x0 - 0.02, T0.F[1] - 0.022, 'Ausleger der Ärmelzuführung (von links)', C.feed) + lab(0.075, -0.075, '↖ Freigabelinie 18 mm vor der Nadel', C.grip);
+  s += lab(sweepB.x0 - 0.02, T0.F[1] - 0.022, 'Ausleger der Ärmelzuführung (von links)', C.feed) + lab(0.045, -0.1, 'Deckplatte mit Dosierrolle (Punkt)', '#4a3ca0');
   s += `<path d="M${V.X(0.2)},${V.Y(-0.42)} L${V.X(0.2)},${V.Y(-0.33)}" stroke="${C.ink}" stroke-width="1.5" marker-end="url(#ar)"/><text x="${V.X(0.215)}" y="${V.Y(-0.37)}">Transportrichtung (+Y)</text>`;
   s += `<text x="${V.X(0.2)}" y="${V.Y(-0.455)}" fill="${C.mute}">Bediener</text><path d="M${V.X(0.2)},${V.Y(-0.49)} L${V.X(0.3)},${V.Y(-0.49)}" stroke="${C.ink}" stroke-width="2"/><text x="${V.X(0.2)}" y="${V.Y(-0.5)}" fill="${C.mute}" font-size="11">100 mm</text>`;
   await writeFile(join(fig, 'abb1-draufsicht.svg'), figure(780, 880, s, 'Draufsicht der Anordnung'));
@@ -361,17 +405,18 @@ const arrow = '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" marke
     s += `<path d="${partM(V, T.B, body.outline)}" fill="${C.body}" fill-opacity="0.12" stroke="${C.body}" stroke-width="1.4"/>`;
     s += `<path d="${pathM(V, sep)}" fill="${C.sep}" fill-opacity="0.25" stroke="${C.sep}"/>`;
     s += `<path d="${partM(V, T.S, sleeve.outline)}" fill="${C.sleeve}" fill-opacity="0.3" stroke="${C.sleeve}" stroke-width="1.4"/>`;
+    s += `<path d="${partM(V, T.S, plate)}" fill="#e7ecea" fill-opacity="0.75" stroke="${C.ink}" stroke-width="1"/><path d="${pathM(V, cover)}" fill="#5b4bb5" fill-opacity="0.12" stroke="#5b4bb5" stroke-width="1.2"/><circle cx="${V.X(WHEEL_X)}" cy="${V.Y(-WHEEL_D)}" r="3" fill="#5b4bb5"/>`;
     const sewn = armhole.points.filter((_, q) => armhole.cum[q] <= T.sB);
     if (sewn.length > 1) s += `<path d="${partM(V, T.B, sewn, false)}" fill="none" stroke="${C.grip}" stroke-width="2.4"/>`;
     s += `<path d="${rectM(V, HEAD)}" fill="#dfe6e2" fill-opacity="0.7" stroke="${C.mach}"/><path d="${rectM(V, [0, 0.2, -0.055, 0.055])}" fill="#cfd8d3" fill-opacity="0.7" stroke="${C.mach}"/><circle cx="${V.X(0)}" cy="${V.Y(0)}" r="3" fill="${C.grip}"/>`;
     s += `<circle cx="${V.X(T.G[0])}" cy="${V.Y(T.G[1])}" r="6" fill="none" stroke="${C.grip}" stroke-width="2"/><circle cx="${V.X(T.F[0])}" cy="${V.Y(T.F[1])}" r="5" fill="${C.feed}"/>`;
     s += `</g><text x="${16 + i * 235}" y="28" font-weight="bold">Stich ${k}</text><text x="${16 + i * 235}" y="402" fill="${C.mute}" font-size="11.5">Körper ${deg(T.B.th - traj[0].B.th)}°, Ärmel ${(+deg(T.S.th - traj[0].S.th) >= 0 ? '+' : '') + deg(T.S.th - traj[0].S.th)}°</text></g>`;
   });
-  s += `<text x="10" y="436" fill="${C.mute}" font-size="12">Blau: Körper · Orange: Ärmel · Grau: Trennblech · Rot: fertige Naht, Ring = Griffpunkt des Portals · Grün: Anlenkpunkt der Zuführung. Körper und Ärmel drehen gegenläufig.</text>`;
+  s += `<text x="10" y="436" fill="${C.mute}" font-size="12">Blau: Körper · Orange: Ärmel mit Ärmelplatte (hell) · Grau: Trennblech · Violett: Deckplatte mit Dosierrolle (Punkt) · Rot: fertige Naht · Ring: Griffpunkt · Grün: Anlenkpunkt</text>`;
   await writeFile(join(fig, 'abb2-bewegung.svg'), figure(956, 446, s, 'Bewegungsfolge'));
 }
 
-// Abb. 3: Ärmelplatte mit Klappfingern (Draufsicht in Ärmelkoordinaten, mit Klappzeitpunkten)
+// Abb. 3: Ärmelplatte und Teilstriche (Draufsicht in Ärmelkoordinaten)
 {
   const all = [...sleeve.outline, [F.u, F.v + 0.03]];
   const bx0 = Math.min(...all.map((p) => p[0])), bx1 = Math.max(...all.map((p) => p[0])), by0 = Math.min(...all.map((p) => p[1])), by1 = Math.max(...all.map((p) => p[1]));
@@ -381,13 +426,13 @@ const arrow = '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" marke
   let s = `<path d="${P(sleeve.outline)}" fill="${C.sleeve}" fill-opacity="0.12" stroke="${C.sleeve}" stroke-dasharray="5,3"/>`;
   s += `<path d="${P(plate)}" fill="#e7ecea" stroke="${C.ink}" stroke-width="1.5"/>`;
   if (F.tab > 0) s += `<rect x="${X(F.u - 0.025)}" y="${Y(F.v - F.tab - 0.008)}" width="${0.05 * sc}" height="${(F.tab + 0.03) * sc}" fill="#e7ecea" stroke="${C.ink}" stroke-width="1.5"/>`;
-  for (const f of fingers) s += `<path d="${P(f.pts)}" fill="#fbe3df" stroke="${C.grip}" stroke-width="1.3"/><text x="${X(f.c[0])}" y="${Y(f.c[1]) + 1}" text-anchor="middle" font-size="12" fill="${C.grip}">F${f.j + 1}</text><text x="${X(f.c[0])}" y="${Y(f.c[1]) + 14}" text-anchor="middle" font-size="10" fill="${C.grip}">↑${f.up}</text>`;
+  for (const k of ticks) s += `<path d="${P(k.pts, false)}" stroke="${C.grip}" stroke-width="2"/>`;
   s += `<path d="${P(cap.points, false)}" fill="none" stroke="${C.body}" stroke-width="1.6" stroke-dasharray="6,3"/>`;
   s += `<circle cx="${X(F.u)}" cy="${Y(F.v)}" r="14" fill="${C.feed}" fill-opacity="0.2" stroke="${C.feed}" stroke-width="2"/><text x="${X(F.u) + 22}" y="${Y(F.v) + 5}" fill="${C.feed}">Anlenkpunkt (θ-Achse) auf Lasche</text>`;
   s += `<text x="${X(cxs)}" y="${Y((by0 + by1) / 2 + 0.012)}" text-anchor="middle">Grundplatte (starr), Unterseite Moosgummi</text>`;
   s += `<text x="${X(cxs)}" y="${Y(by1) - 10}" text-anchor="middle" fill="${C.sleeve}" font-size="12">Saumkante des Ärmels</text>`;
-  s += `<text x="20" y="24" font-weight="bold">Ärmelplatte von oben</text><text x="20" y="43" fill="${C.mute}" font-size="12">F1…F${fingers.length}: Klappfinger (rot), „↑k“ = klappt bei Stich k hoch · blau gestrichelt: Kugelnaht · orange gestrichelt: Ärmelkontur</text>`;
-  await writeFile(join(fig, 'abb3-aermelplatte.svg'), figure(Math.max(W, 700), Hh, s, 'Ärmelplatte mit Klappfingern'));
+  s += `<text x="20" y="24" font-weight="bold">Ärmelplatte von oben, mit Ärmel</text><text x="20" y="43" fill="${C.mute}" font-size="12">orange gestrichelt: Ärmelkontur · blau gestrichelt: Kugelnaht · rot: Teilstriche alle ${TICK * 1000} mm für die Kamera</text>`;
+  await writeFile(join(fig, 'abb3-aermelplatte.svg'), figure(Math.max(W, 700), Hh, s, 'Ärmelplatte mit Teilstrichen'));
 }
 
 // Abb. 4: Nadelphase – Nadelhöhe, Transportfenster, Achsbewegung

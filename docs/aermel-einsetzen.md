@@ -66,6 +66,11 @@ werden Seite und Ärmelunterkante in einem Zug geschlossen (Szenario „Kurvenna
 | + großes Trennblech, PI-Regler, Sensor 4,5 cm, Krümmungsvorsteuerung | erste Nahthälfte ±1–2 mm; ab der Kugelmitte zieht der angenähte Teil den Ärmel mit |
 | + Ärmelzuführung (Platte mit 12 mm Nahtschlitz) | 72 von 83 Stichen treffen; Ende driftet im freien Streifen ab |
 | + Kamera-Lagekorrektur, Platte bis 1,8 cm vor die Nadel ohne Schlitz, Platte drückt flach | **83 von 83 Stichen treffen** |
+| Prototyp ohne Obertransport: gelenkte Dosierrolle vor der Nadel, Mehrweite mit Kamera geregelt | 83 von 83 Stichen, auch mit allen Störungen; Mehrweitenfehler 0,6–1,0 mm |
+
+Die letzte Zeile gilt für den [Prototyp an der A6000](prototyp-aermel-a6000.md). Der Vergleich mit
+bestehenden Maschinen und den übrigen Bauarten steht in
+[vergleich-aermelautomaten.md](vergleich-aermelautomaten.md).
 
 Außerdem musste das Materialmodell genauer werden: Stoff hat fast keine Drucksteifigkeit
 (Garne knicken, die Fläche beult aus). Erst damit kann sich der Ärmel zwischen Nähfuß und
@@ -74,14 +79,14 @@ Zuführung in der Ebene verformen, wie echter Stoff.
 ## Ergebnis (Kleinkind-T-Shirt Gr. 86, Single Jersey, 400 min⁻¹, 2,5 mm Stich)
 
 Stand nach der Netzkorrektur am Halsausschnitt (früher überspannte das Netz den hinteren
-Ausschnitt und machte den Körper dort zu steif; Qualitätsstufe „Standard“ der Oberfläche).
-
+Ausschnitt und machte den Körper dort zu steif) und nach der Korrektur der Stoßrechnung am
+Nähfuß. Gerechnet mit der Grundeinstellung (`node tests/scenario.mjs scenario=aermel`).
 
 | Kennzahl | Wert |
 |---|---|
 | Stiche | 83, alle durch beide Lagen |
-| Abweichung am Körper (Einstich ↔ Armlochbahn) | Ø 0,3 mm, max. 1,6 mm |
-| Abweichung am Ärmel (Einstich ↔ Kugelbahn) | Ø 0,35 mm, max. 0,7 mm |
+| Abweichung am Körper (Einstich ↔ Armlochbahn) | Ø 0,14 mm, max. 0,7 mm |
+| Abweichung am Ärmel (Einstich ↔ Kugelbahn) | Ø 0,44 mm, max. 0,9 mm |
 | eingehaltene Mehrweite | 2,8 % (Soll 2,9 %) |
 | Nahtzeit | ≈ 12,5 s, Zykluszeit inkl. Laden ≈ 27 s |
 

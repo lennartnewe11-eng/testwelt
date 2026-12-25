@@ -39,9 +39,14 @@ Wie man darauf aufbauend ein komplettes T-Shirt automatisiert, beschreibt
 ## Prototyp an der eigenen Nähmaschine
 
 Bauanleitung für einen ersten Prototyp „Ärmel einsetzen“ an einer Zoje A6000 (Flachbett-Steppstich,
-nur Untertransport): [docs/prototyp-aermel-a6000.md](docs/prototyp-aermel-a6000.md), mit acht
+nur Untertransport): [docs/prototyp-aermel-a6000.md](docs/prototyp-aermel-a6000.md), mit zehn
 Abbildungen, einer Bewertung der kritischen Punkte und einer
-[Einkaufsliste](docs/prototyp-einkaufsliste.md) mit 98 Positionen.
+[Einkaufsliste](docs/prototyp-einkaufsliste.md) mit 107 Positionen.
+
+**Vergleich mit bestehenden Maschinen:**
+[docs/vergleich-aermelautomaten.md](docs/vergleich-aermelautomaten.md) – was Ärmelautomaten,
+Patente und Forschung heute können, was sie nicht lösen und wie der Prototyp das angeht
+(gelenkte Dosierrolle, Mehrweite mit Kamera geregelt).
 
 **Stufe 1 im Detail:** [docs/stufe1-bauanleitung.md](docs/stufe1-bauanleitung.md) – Aufmaß an der
 eigenen Maschine, Werkstattzeichnungen der Anbauteile (Z1–Z6, 1:1 als Bohrschablone, STL für den
@@ -51,8 +56,9 @@ Montagefolge M0–M9 mit Prüfwerten.
 
 | Skript | erzeugt |
 |---|---|
-| `node tools/prototyp-export.mjs` | Zeichnungen 1:1 (Schnittteile, Träger, Kalibrierplatte, Trennblech, Ärmelplatte), Bahntabelle, Kennwerte in `prototyp/`; maßstäbliche Abbildungen |
+| `node tools/prototyp-export.mjs` | Zeichnungen 1:1 (Schnittteile, Träger, Kalibrierplatte, Trennblech, Ärmelplatte, Deckplatte, Teilstriche), Bahntabelle, Kennwerte in `prototyp/`; maßstäbliche Abbildungen |
 | `node tools/prototyp-skizzen.mjs` | Prinzipskizzen in `docs/bilder/prototyp/` |
+| `node tools/aermel-varianten.mjs` | Vergleich der Bauarten unter Störungen; Ergebnisse liegen in `prototyp/aermel-varianten.json` |
 | `node tools/einkaufsliste.mjs` | `prototyp/einkaufsliste.csv` und `docs/prototyp-einkaufsliste.md` |
 | `node tools/stufe1-zeichnungen.mjs` | aus `prototyp/stufe1/aufmass.json`: Zeichnungen Z1–Z6, STL-Dateien, Kennwerte in `prototyp/stufe1/`; Abbildungen in `docs/bilder/stufe1/` |
 | `firmware/stufe1_pruefprogramm/hosttest/run.sh` | Rechnertest des Prüfprogramms (g++) |

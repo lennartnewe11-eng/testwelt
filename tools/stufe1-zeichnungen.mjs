@@ -318,7 +318,7 @@ const NBL = 7; // Anzahl Blätter
     werkstoff: 'Alu-Winkel 60 × 60 × 5, EN AW-6060, L = 50', stueck: '1', blattNr: `4/${NBL}`, hy: 140,
     hinweise: [
       'Ausdruck 1:1 als Bohrschablone verwenden.',
-      'Geberplatte Z4b mit 2 Zylinderschrauben M5 × 12, Scheiben und Muttern an Ansicht A schrauben.',
+      'Geberplatte Z4b mit 2 Zylinderschrauben M5 × 20, Scheiben und Stoppmuttern an Ansicht A schrauben.',
       'Lage auf dem Tisch erst bei gekuppeltem Drehgeber anzeichnen (Schritt M5), dann mit 2 Holzschrauben 5 × 30 befestigen.',
       'Die Langlöcher erlauben ± 10 mm in Achsrichtung.',
     ],
@@ -352,7 +352,7 @@ const NBL = 7; // Anzahl Blätter
       `Länge und Bohrungsmitte folgen aus Handradachse ${de(h_achse)} über Tisch (A4).`,
       'Lochbild des Drehgebers VOR dem Bohren am gelieferten Geber nachmessen (Datenblatt): Zentrierbund und Lochkreis weichen je nach Hersteller ab.',
       'Langlöcher: ± 10 mm Höhenausgleich.',
-      'Drehgeber mit 3 Zylinderschrauben M3 × 6 befestigen (nicht länger: Gewindetiefe im Geber 5 mm).',
+      'Drehgeber mit 3 Zylinderschrauben M3 × 10 und Scheiben befestigen: 6 mm Platte + 3–4 mm Gewinde. Gewindetiefe im Geber vorher prüfen (Bauart: 7 mm).',
     ],
   }));
 }
@@ -672,7 +672,7 @@ const dot = (x, y, c = K.ink) => `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/
   s += box(10, 45, 380, 35, '#eceff1', '', '');
   const kl = ['X0+', 'F1', 'X1:1', '2', '3', '4', '5', '6', '7', '8', 'F2', 'X2:1', '2', '3', '4', '5', '6', '7', '8'];
   kl.forEach((n, i) => { const [a, b] = P(16 + i * 19.5, 48); s += r_(a, b, 17 * k, 29 * k, n.startsWith('F') ? '#ffe9a8' : (i >= 2 && i <= 5) ? '#f6c9c3' : (i >= 6 && i <= 9) ? '#c9d8f2' : '#fff') + t_(a + 13.6, b + 28, n, { a: 'middle', s: 10 }); });
-  s += t_(ox + 4, oy + 92 * k, 'Hutschiene: X0+ 24 V ein · F1 T4A · X1:1–4 +24 V · X1:5–8 0 V (je gebrückt) · F2 T5A · X2 Abgänge', { s: 11 });
+  s += t_(ox + 4, oy + 92 * k, 'Hutschiene: X0+ 24 V ein · F1 T4A · X1:1–4 +24 V · X1:5–8 0 V (je gebrückt) · F2 T5A · X2:1–8 Abgänge zu Ventil, Leuchten, Servo, Tastern (7.4)', { s: 11 });
   s += box(10, 100, 90, 45, '#fff2cc', 'A3 DC/DC', '24 → 6,0 V');
   s += box(110, 100, 110, 45, '#eef2fb', 'A2 MOSFET', '4 Kanäle');
   s += box(230, 100, 70, 45, '#fde8e6', 'X0', 'Hohlbuchse 24 V');
@@ -690,17 +690,17 @@ const dot = (x, y, c = K.ink) => `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/
   s += r_(X(-14), Y(D_hr / 2 > 40 ? 40 : D_hr / 2), 14 * k, Math.min(D_hr, 80) * k, '#c8d0cc', K.mach) + t_(X(-7), Y(-41) + 18, 'Handrad', { a: 'middle', s: 12 });
   s += r_(X(-1), Y(flansch / 2), 1 * k, flansch * k, '#bbb') + r_(X(0), Y(flansch / 2), 5 * k, flansch * k, '#f6c9a0', K.ink) + r_(X(5), Y(8), 12 * k, 16 * k, '#f6c9a0', K.ink);
   s += r_(X(2), Y(3), 30 * k, 6 * k, '#9aa7b3') + r_(X(22), Y(9.5), 25 * k, 19 * k, 'none', K.ink, 'stroke-dasharray="6,3" stroke-width="1.5"');
-  s += r_(X(37), Y(3), 16 * k, 6 * k, '#9aa7b3');
-  const gx = 53;
-  s += r_(X(gx), Y(10), 5 * k, 20 * k, '#fff2cc') + r_(X(gx + 5), Y(20), 35 * k, 40 * k, '#fff2cc') + t_(X(gx + 22), Y(0) + 5, 'Drehgeber', { a: 'middle', s: 13, b: true });
-  s += r_(X(gx - 6), Y(42), 6 * k, 82 * k, '#c9d3dc') + t_(X(gx - 3) + 18, Y(38), 'Z4b Geberplatte', { s: 12, b: true });
+  s += r_(X(40), Y(3), 15 * k, 6 * k, '#9aa7b3');
+  const gx = 55;                                       // Flanschfläche des Gebers = Rückseite der Geberplatte
+  s += r_(X(gx - 5), Y(10), 5 * k, 20 * k, '#fff2cc') + r_(X(gx), Y(20), 35 * k, 40 * k, '#fff2cc') + t_(X(gx + 22), Y(0) + 5, 'Drehgeber', { a: 'middle', s: 13, b: true });
+  s += r_(X(gx - 6), Y(42), 6 * k, 32 * k - 1, '#c9d3dc') + r_(X(gx - 6), Y(-10.25), 6 * k, 29.75 * k, '#c9d3dc') + t_(X(gx - 3) + 18, Y(38), 'Z4b Geberplatte (6 mm)', { s: 12, b: true });
   s += l_([[X(-20), oy], [X(100), oy]], { c: K.mute, w: 1, d: '12,4,2,4' });
   const lab = (x, y, tx, ty, t) => l_([[x, y], [tx, ty]], { c: K.mute, w: 1 }) + t_(tx + 4, ty + 4, t, { s: 12 });
   const yl = Y(-62);
   s += lab(X(-0.5), Y(-15), X(-24), yl, 'VHB 1 mm') + lab(X(3), Y(-15), X(4), yl, `Z3 Adapter, Flansch Ø ${de(flansch)}`);
-  s += lab(X(12), Y(2), X(-12), Y(40), 'Stift Ø 6 × 30') + lab(X(30), Y(-9.5), X(36), yl + 20, 'Balgkupplung 6 × 6, je Seite 10 mm gesteckt') + lab(X(45), Y(-2), X(66), yl, 'Geberwelle Ø 6');
+  s += lab(X(12), Y(2), X(8), Y(38), 'Stift Ø 6 × 30') + lab(X(30), Y(-9.5), X(24), yl + 20, 'Balgkupplung 6 × 6, 25 lang: Stift 10 mm, Geberwelle ≥ 7 mm gesteckt') + lab(X(45), Y(-2), X(66), yl, 'Geberwelle Ø 6');
   const dimH = (a, b, y, t) => l_([[X(a), y], [X(b), y]], { w: 1 }) + l_([[X(a), y - 6], [X(a), y + 6]], { w: 1 }) + l_([[X(b), y - 6], [X(b), y + 6]], { w: 1 }) + t_((X(a) + X(b)) / 2, y - 5, t, { a: 'middle', s: 12 });
-  s += dimH(0, 17, Y(-30), '17') + dimH(17, 32, Y(-30), '15') + dimH(0, gx, Y(-38), `≈ ${gx} Handradstirn – Geberplatte`);
+  s += dimH(0, 17, Y(-30), '17') + dimH(17, 32, Y(-30), '15') + dimH(0, gx, Y(-38), `≈ ${gx} Handradstirn – Flanschfläche des Gebers`) + dimH(47, gx - 6, Y(30), '≥ 2');
   ['Der Geber sitzt fest am Tisch, das Handrad schwingt mit dem Kopf auf dessen Gummilagern:', 'die Balgkupplung gleicht bis 0,3 mm Versatz aus. Zum Umlegen des Kopfes die Kupplung', 'am Stift lösen (Madenschraube), nicht den Adapter.'].forEach((z, i) => { s += t_(20, 520 + i * 18, z, { s: 12 }); });
   await writeFile(`${FIG}/s5-drehgeber.svg`, fig(760, 580, s, 'Drehgeber-Anbau'));
 }

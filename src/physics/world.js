@@ -226,7 +226,7 @@ export const SCENARIOS = {
   },
   aermel: {
     name: 'T-Shirt, Ärmel einsetzen (separates Teil)',
-    set: { scenario: 'aermel', fabricId: 'jersey', plies: 2, gripper: 'traeger', gripperParams: {}, rows: 1, cols: 1, pitchX: 0.10, pitchZ: 0.13, rpm: 400, stitch: 2.5, pickPlies: 1, program: null },
+    set: { scenario: 'aermel', fabricId: 'jersey', plies: 2, gripper: 'traeger', gripperParams: {}, rows: 1, cols: 1, pitchX: 0.10, pitchZ: 0.13, rpm: 400, stitch: 2.5, pickPlies: 1, sewSpeedCap: 0.5, program: null },
   },
   bund: {
     name: 'T-Shirt, Halsbündchen (gedehnt, 360°)',
@@ -245,6 +245,7 @@ export function programFor(id) {
 export function applyScenario(cfg, id) {
   const sc = SCENARIOS[id] || SCENARIOS.rechteck;
   Object.assign(cfg, sc.set);
+  cfg.sewSpeedCap = sc.set.sewSpeedCap || 0;   // gilt nur für das Szenario, das sie setzt
   cfg.gripperParams = { ...defaultParams(cfg.gripper), ...(sc.set.gripperParams || {}) };
   cfg.program = programFor(id);
   return cfg;
@@ -386,8 +387,9 @@ export class World {
       const slOut = this.garment.sleeve.outline;
       this.machine.setEdgeGuide({ cloth: this.sleeveCloth, path: this.paths.aermelkugel, capEdge: this.capEdge, bodyPath: path, bodyCloth: this.bodyCloth, inside: (u, v) => pointInPolygon(slOut, u, v) });
       // Platte hält den Ärmel auf Trennblechhöhe (Körper + 0,4 mm Blech)
-      this.feeder = new SleeveFeeder({ cloth: this.sleeveCloth, path: this.paths.aermelkugel, pathAt, needle: NEEDLE, holdY: NEEDLE[1] + 2 * this.bodyCloth.radius + 0.4e-3 + this.sleeveCloth.radius, cell: c.feederCell || 0, slot: c.feederSlot || 0, release: c.feederRelease ?? 0.018, fingerW: c.feederFingerW || 0, fingerDepth: c.feederFingerDepth ?? 0.018 });
+      this.feeder = new SleeveFeeder({ cloth: this.sleeveCloth, path: this.paths.aermelkugel, pathAt, needle: NEEDLE, holdY: NEEDLE[1] + 2 * this.bodyCloth.radius + 0.4e-3 + this.sleeveCloth.radius, cell: c.feederCell || 0, slot: c.feederSlot || 0, release: c.feederRelease ?? 0.018, fingerW: c.feederFingerW || 0, fingerDepth: c.feederFingerDepth ?? 0.018, wheel: c.feederWheel || null, blade: c.feederBlade || 0 });
       this.machine.feeder = this.feeder;
+      this._setupSleeveControl(c, path);
     } else {
       const pathName = tshirt ? 'seite_links' : 'kante_rechts';
       const path = this.paths[pathName];
@@ -398,7 +400,7 @@ export class World {
     }
     this.machineBoxes = this.colliders.filter((k) => ['Nähkopf', 'Arm', 'Ständer'].includes(k.name));
     this.head.tableVac = this.tableVac;
-    Object.assign(this.machine, { rpm: c.rpm, stitchLength: c.stitch, footForce: c.footForce, footMaterial: c.footMaterial, threadTension: c.threadTension ?? 1.2, topFeed: c.topFeed ?? true });
+    Object.assign(this.machine, { rpm: c.rpm, stitchLength: c.stitch, footForce: c.footForce, footMaterial: c.footMaterial, threadTension: c.threadTension ?? 1.2, topFeed: c.topFeed ?? true, frameFeed: !!c.frameFeed, feedError: c.stoer?.stich || 0, plyShift: c.stoer?.fuss || 0 });
     this.contacts = new ClothContacts();
     this.contacts.selfCollision = c.selfCollision;
     this.kinematic = [...this.head.colliders, this.machine.foot];
@@ -458,6 +460,25 @@ export class World {
     this.cloths.push(bc, sc);
     this.bodyCloth = bc; this.sleeveCloth = sc;
     this.garment = { body, sleeve };
+  }
+
+  // Dosierrolle, Mehrweitenregelung und Störgrößen der Ärmelzuführung
+  _setupSleeveControl(c, path) {
+    const F = this.feeder, E = this.machine.edge;
+    // Schnittkante der Kugel als geordneter Kantenzug (für den Kantensensor der Dosierrolle)
+    F.edgeChain = [];
+    for (let v = 0; v < this.sleeveCloth.n; v++) if (this.capEdge[v]) F.edgeChain.push(v);
+    F.edgeChain.sort((a, b) => F.param[a] - F.param[b] || F.dist[a] - F.dist[b]);
+    if (F.wheel) F.wheel.side = E.edgeSide;
+    // Soll-Fortschritt des Ärmels über dem Armloch: Integral des Mehrweitenprofils
+    const n = 200, sA = [0];
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, w = u < 0.1 || u > 0.9 ? 0 : Math.sin((Math.PI * (u - 0.1)) / 0.8) ** 2;
+      sA.push(sA[i] + (path.length / n) * (1 + (E.ease * w) / 0.4));
+    }
+    F.profile = { L: path.length, s: sA };
+    if (c.easeControl) F.control = { ...(c.easeControl === true ? {} : c.easeControl) };
+    if (c.stoer) { F.slip = c.stoer.schlupf || 0; F.offset = c.stoer.versatz || null; }
   }
 
   // Körper mit Halsausschnitt (aufgeklappt, auf Werkstückträger) und Bündchenstreifen, rechts auf
@@ -762,7 +783,10 @@ export class World {
       if (this.feeder?.on || this.feeder?.parked) {
         // Halsbündchen: Haltehöhe über dem Trägerblech (Körper liegt auf dem Träger, nicht auf der Stichplatte)
         if (this.neck && this.head.elements[0].att.length) this.feeder.holdY = Math.max(this.feeder.holdBase ??= this.feeder.holdY, this.head.pose.y + 2 * this.bodyCloth.radius + 0.4e-3 + this.sleeveCloth.radius);
-        if (this.feeder.on) this.feeder.advance(this.machine.sewing ? this.machine.feedVelocity() * dt * this.machine.topFeedRatio() : 0, dt);
+        if (this.feeder.on) {
+          const ds0 = this.machine.sewing ? this.machine.feedVelocity() * dt : 0;
+          this.feeder.advance(ds0 * this.machine.topFeedRatio() * this.feeder.controlRatio(ds0), dt);
+        }
         this.feeder.solve(dt);
       }
       for (const c of cloths) if (!c.sleeping) c.solveTethers(c.tetherSlack);
@@ -789,13 +813,16 @@ export class World {
       for (const c of cloths) if (!c.sleeping) c.solveLimits(this.cfg.limitLoad);
       this.machine.unpin();
       const inv = 1 / dt;
+      // Geschwindigkeitsgrenze je Achse. Beim Nähen (sewSpeedCap) bewegt sich der Stoff mit < 0,05 m/s;
+      // schnellt eine freigegebene Kante zurück, dämpft echter Jersey das sofort, das Netz dagegen kaum.
+      const vMax = this.machine.sewing ? this.cfg.sewSpeedCap || 20 : 20;
       for (const c of cloths) {
         if (c.sleeping) continue;
         const p = c.pos, pp = c.prev, v = c.vel;
         if (!Number.isFinite(p[0] + p[3 * (c.n >> 1) + 1] + p[3 * c.n - 1])) this._recover(c);
         for (let k = 0, N = 3 * c.n; k < N; k++) {
           let vk = (p[k] - pp[k]) * inv;
-          if (vk > 20) vk = 20; else if (vk < -20) vk = -20;
+          if (vk > vMax) vk = vMax; else if (vk < -vMax) vk = -vMax;
           v[k] = vk;
         }
         c.damp(dt);

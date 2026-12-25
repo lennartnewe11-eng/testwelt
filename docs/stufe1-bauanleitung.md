@@ -95,7 +95,7 @@ wird von `node tools/einkaufsliste.mjs` geschrieben.
 <!-- teileliste-stufe1:start -->
 | Pos. | Teil | Spezifikation | Menge | Stückpreis | Zweck |
 |---|---|---|---|---|---|
-| A1 | Nähfuß mit PTFE-Sohle (Teflonfuß) | Standard-Steppstichfuß für Industrie-Flachbett, Schaftbefestigung, z. B. Typ T35/MT-18 | 1 | 5–12 € | bremst die obere Lage weniger; Zehenlänge vor der Nadel messen (≤ 16 mm) |
+| A1 | Nähfuß mit PTFE-Sohle (Teflonfuß) | Standard-Steppstichfuß für Industrie-Flachbett, Schaftbefestigung, z. B. Typ T35/MT-18 | 1 | 5–12 € | bremst die obere Lage weniger; ab Stufe 3 Zehen vor der Nadel auf 12 mm kürzen (Platz für die Dosierrolle) |
 | A2 | Maschinennadeln Kugelspitze | System DB×1 / 16×231 / 1738, SUK, Nm 70, 10 Stück | 1 | 4–8 € | Maschenware; Nadelsystem am Typenschild prüfen |
 | A3 | Maschinennadeln Kugelspitze | wie oben, Nm 75, 10 Stück | 1 | 4–8 € | Ausweichstärke |
 | A4 | Nähgarn | Polyester-Umspinnzwirn Nm 120 (Tex 25), Kone 5 000 m, Farbe kontrastierend | 2 | 6–14 € | Ober- und Unterfaden; Kontrastfarbe erleichtert das Messen |
@@ -111,9 +111,9 @@ wird von `node tools/einkaufsliste.mjs` geschrieben.
 | B11 | Wellenkupplung | flexibel (Balg oder Klauen), 6 × 6 mm | 1 | 4–10 € | Handrad-Adapter ↔ Drehgeber |
 | B12 | Halbzeuge Anbauteile Stufe 1 | Alu-Winkel 100 × 60 × 6 (100 mm), Alu-Winkel 60 × 60 × 5 (150 mm), Alu-Flach 60 × 6 (250 mm), Kantholz 40 × 40 (500 mm) | 1 | 20–40 € | für die Zeichnungen Z1, Z4a, Z4b, Z5 |
 | B13 | Kleinteile Anbauteile Stufe 1 | Zylinderstift Ø 6 m6 × 30; 2 Muttern M10×1,25 (SW 17); 2 Muttern M22×1,5; 3M VHB 4910 (Rolle 19 mm oder Pad); 2K-Epoxidkleber; Gummiplatte 2 mm | 1 | 18–35 € | Handrad-Adapter Z3, Druckstück Z2, Zylinderbefestigung Z1 |
-| B14 | Schraubensortiment | Holzschrauben 6 × 30, 5 × 30, 3 × 12 (je 20); Zylinderschrauben M3 × 6, M4 × 16, M5 × 12 mit Scheiben und Stoppmuttern; Abstandshalter 5 mm; Kabelbinder, Klebesockel | 1 | 15–30 € |  |
+| B14 | Schraubensortiment | Holzschrauben 6 × 30, 5 × 30, 3 × 12 (je 20); Zylinderschrauben M3 × 10, M4 × 16, M5 × 20 mit Scheiben und Stoppmuttern; Abstandshalter 5 mm; Kabelbinder, Klebesockel | 1 | 15–30 € |  |
 | B15 | Magnetischer Winkelsensor *(optional)* | AS5600-Modul mit diametralem Magnet 6 × 2,5 mm | 1 | 3–8 € | billige Alternative zum Drehgeber; erst bei laufendem Motor auf Störungen prüfen |
-| F7 | Filament | PETG 1,75 mm, 1 kg | 1 | 18–28 € | Stufe 1: Handrad-Adapter und Zentrierlehre; später Klappfinger |
+| F7 | Filament | PETG 1,75 mm, 1 kg | 1 | 18–28 € | Stufe 1: Handrad-Adapter und Zentrierlehre; später Gabel, Lagerbock und Kamerahalter |
 | H1 | Mikrocontroller | Teensy 4.1 mit Stiftleisten | 1 | 35–45 € | Echtzeit: Drehgeber, Schritterzeugung, Abläufe |
 | H2 | Klemmenplatine | Schraubklemmen-Adapter für Teensy 4.1 | 1 | 10–22 € |  |
 | H5 | Bauteile Eingangsbeschaltung | Widerstände 2,2 kΩ (5×), 15 kΩ, 1,5 kΩ und 220 Ω (je 2), Kondensator 100 nF Keramik (5×), Lochrasterplatine 160 × 100, Schraubklemmen RM 5,08 (10×), Stiftleisten | 1 | 6–12 € | R1–R6, C1–C4 laut Schaltplan |
@@ -124,7 +124,7 @@ wird von `node tools/einkaufsliste.mjs` geschrieben.
 | H11 | Netzteil 24 V | Tischnetzteil 24 V / 5 A (≈ 120 W) mit Kaltgerätekabel und Hohlstecker 5,5/2,5; Hohlbuchse mit Schraubklemmen | 1 | 20–40 € | keine offenen Netzanschlüsse im Eigenbau |
 | H12 | Not-Aus-Vorschaltgerät | Not-Aus-Schalter für Steckdose (Zwischenstecker oder Wandgehäuse) mit Nullspannungsauslösung / Wiederanlaufsperre, 230 V, 16 A | 1 | 30–70 € | Stufe 1: trennt Nähmaschine und Netzteile vom Netz |
 | H13 | Steckdosenleiste | 4-fach, ohne Schalter, 1,5 m | 1 | 6–12 € | hinter dem Not-Aus-Vorschaltgerät |
-| H17 | Montageplatte Stufe 1 | Multiplexplatte 12 mm 400 × 300, Hutschiene 0,5 m, 12 Reihenklemmen 2,5 mm² mit Brücken, Verdrahtungskanal 1 m | 1 | 20–40 € | Elektronik der Stufe 1 |
+| H17 | Montageplatte Stufe 1 | Multiplexplatte 12 mm 400 × 300, Hutschiene 0,5 m, 20 Reihenklemmen 2,5 mm² mit Brücken, Verdrahtungskanal 1 m | 1 | 20–40 € | Elektronik der Stufe 1 |
 | H19 | Leitungen Stufe 1 | Steuerleitung LiYY 8 × 0,25 mm² 3 m (Tastergehäuse); Litze 0,5 mm² rot/blau/schwarz/weiß/grün/orange je 5 m; Litze 1,0 mm² rot/blau je 3 m; Aderendhülsen-Sortiment mit Zange; Schrumpfschlauch | 1 | 30–55 € | Leitungsliste W1–W6 in der Bauanleitung Stufe 1 |
 | H21 | Bedientaster | Leuchttaster 22 mm, LED 24 V: grün mit Schließer, rot mit Öffner, gelb mit Schließer | 3 | 3–7 € | Start, Stopp, Quittieren |
 | H22 | Tastergehäuse | Leergehäuse für 3 Befehlsgeräte 22 mm, Kabelverschraubung M20 | 1 | 8–15 € |  |
@@ -158,7 +158,7 @@ Abisolierzange, Schraubendreher.
 | Handrad-Adapter + Stift | Z3 | 3D-Druck PETG, Bohrung aufgerieben, Stift eingeklebt | 3M VHB auf der Handradstirn |
 | Zentrierlehre | Z3b | 3D-Druck PETG | nur zum Aufkleben des Adapters |
 | Halterwinkel Drehgeber | Z4a | Alu-Winkel 60 × 60 × 5 | 2 Holzschrauben 5 × 30 auf dem Tisch |
-| Geberplatte | Z4b | Alu-Flach 60 × 6 | 2 × M5 an Z4a, Geber mit 3 × M3 × 6 |
+| Geberplatte | Z4b | Alu-Flach 60 × 6 | 2 × M5 × 20 an Z4a, Geber mit 3 × M3 × 10 |
 | Servohalter | Z5 | Alu-Winkel 60 × 60 × 5, Fenster für den Servo | 2 Holzschrauben 6 × 30 unter dem Tisch oder an einer Leiste |
 | Koppelstange | Z6 | Gewindestange M4, 2 Kugelköpfe | Servohebel ↔ Hebel des Sollwertgebers |
 
@@ -291,16 +291,22 @@ setzen: Sie würden die Flanken bei 400 Stichen/min verschleifen.
 | F1 | T4A | zwischen X0+ und X1:1 |
 | X1:1–4 | +24 V (gebrückt) | 1: von F1 · 2: Ventil Y1 + und LED-Sammelleitung · 3: DC/DC IN+ · 4: R5 (Spannungsteiler), MOSFET-Platine V+ |
 | X1:5–8 | 0 V (gebrückt) | 5: von X0− · 6: DC/DC IN− und OUT− · 7: Servo braun, MOSFET-Platine V− · 8: Teensy GND, Drehgeber blau und Schirm, Taster-GND |
-| F2 | T5A | zwischen DC/DC OUT+ und Servo rot |
+| F2 | T5A | zwischen DC/DC OUT+ und X2:4 |
+| X2:1–3 | geschaltete Minusleitungen | 1: Ventil Y1 − (OUT1−) · 2: LED grün − (OUT2−) · 3: LED rot − (OUT3−) |
+| X2:4–5 | Servo M1 | 4: +6 V von F2 · 5: Signal von R4 |
+| X2:6–8 | Taster | 6: Start (Pin 14) · 7: Stopp (Pin 15) · 8: Quittieren (Pin 16) |
+
+Das sind 17 Reihenklemmen (X0+, X1, X2) und zwei Sicherungshalter. X0− wird direkt an der
+Hohlbuchse angeschlossen.
 
 ### 7.5 Leitungsliste
 
 | Leitung | von → nach | Typ | Adern |
 |---|---|---|---|
 | W1 | Drehgeber → Lochrasterplatine | Geberkabel 2 m, geschirmt | braun VIN · blau GND · schwarz Pin 2 · weiß Pin 3 · orange Pin 4 · Schirm X1:8 |
-| W2 | Tastergehäuse → Lochrasterplatine / Klemmen | LiYY 8 × 0,25 | 1 Pin 14 · 2 Pin 15 · 3 Pin 16 · 4 GND · 5 +24 V (LED +) · 6 LED grün − → OUT2− · 7 LED rot − → OUT3− · 8 Reserve. LED gelb − im Gehäuse an Ader 4 |
-| W3 | Ventil Y1 | Litze 2 × 0,5 | + an X1:2 · − an OUT1− |
-| W4 | Servo M1 | 3 × Litze 0,5, verdrillt, ≤ 1 m | rot von F2 · braun X1:7 · gelb/orange von R4 |
+| W2 | Tastergehäuse → Klemmen | LiYY 8 × 0,25 | 1 X2:6 · 2 X2:7 · 3 X2:8 · 4 X1:8 (GND) · 5 X1:2 (+24 V, LED +) · 6 LED grün − an X2:2 · 7 LED rot − an X2:3 · 8 Reserve. LED gelb − im Gehäuse an Ader 4 |
+| W3 | Ventil Y1 | Litze 2 × 0,5 | + an X1:2 · − an X2:1 |
+| W4 | Servo M1 | 3 × Litze 0,5, verdrillt, ≤ 1 m | rot X2:4 · braun X1:7 · gelb/orange X2:5 |
 | W5 | X0 → F1 → X1 | Litze 1,0 rot/blau | |
 | W6 | X1 → DC/DC → F2 | Litze 1,0 rot/blau, 6-V-Ausgang orange | |
 
@@ -369,7 +375,10 @@ Schritt. Die Messwerte gehören ins Prüfprotokoll (Abschnitt 10).
 1. Aufmaß A1–A10 nehmen (Abschnitt 2), Zeichnungen erzeugen, Warnungen abarbeiten.
 2. Blätter Z1–Z6 drucken.
 3. Teile nach Abschnitt 3 bestellen, Wareneingang gegen die Liste abhaken.
-4. Am Drehgeber Lochbild und Wellendurchmesser messen, Z4b gegebenenfalls anpassen.
+4. Am Drehgeber Lochbild, Gewindetiefe (≥ 4 mm), Wellendurchmesser und Wellenlänge messen, Z4b
+   gegebenenfalls anpassen. Vor der 6-mm-Platte müssen mindestens 9 mm Welle frei stehen (7 mm
+   für die Kupplung, 2 mm Luft). Ist die Welle kürzer, die Platte um die Bohrung herum auf 4 mm
+   abfeilen oder aus 4-mm-Alu fertigen.
 
 | Prüfung | Soll |
 |---|---|
@@ -429,7 +438,7 @@ Schritt. Die Messwerte gehören ins Prüfprotokoll (Abschnitt 10).
 |---|---|
 | `u` | 24 V ± 0,5 V; bei gedrücktem Not-Aus < 1 V |
 | `t`, jeden Taster drücken | Start und Quittieren „GEDRÜCKT“; Stopp unbetätigt „geschlossen“, gedrückt „AKTIV“ |
-| Ader 2 von W2 an der Klemme lösen | Stopp „AKTIV“ (Drahtbruch wird erkannt) |
+| Ader 2 von W2 an Klemme X2:7 lösen | Stopp „AKTIV“ (Drahtbruch wird erkannt) |
 | `l g 1`, `l r 1` | grüne bzw. rote Leuchte an |
 | `f 1`, `f 0` | Ventil klickt, LED an der Leitungsdose an bzw. aus |
 | gelbe Leuchte | leuchtet, solange 24 V anliegen |
@@ -441,8 +450,10 @@ Schritt. Die Messwerte gehören ins Prüfprotokoll (Abschnitt 10).
 2. Handradstirn mit Isopropanol entfetten. Zentrierlehre auf das Handrad setzen, VHB auf den
    Flansch kleben, Adapter durch die Bohrung der Lehre andrücken: 30 s mit etwa 10 kg.
    Lehre abziehen. 24 h warten.
-3. Drehgeber mit 3 × M3 × 6 an die Geberplatte Z4b, Z4b mit 2 × M5 lose an Z4a.
-4. Kupplung auf den Stift und auf die Geberwelle stecken, je 10 mm. Den Geber mit Platte und
+3. Drehgeber mit 3 × M3 × 10 und Scheiben an die Geberplatte Z4b, Z4b mit 2 × M5 × 20 lose an
+   Z4a. Die Schrauben müssen 3–4 mm in den Geber greifen und dürfen nicht aufsitzen.
+4. Kupplung 10 mm auf den Stift und mindestens 7 mm auf die Geberwelle stecken. Zwischen
+   Kupplung und Geberplatte bleiben mindestens 2 mm Luft (Abb. S5). Den Geber mit Platte und
    Winkel frei hängen lassen, so dass die Kupplung gerade steht. Lage von Z4a auf dem Tisch
    anzeichnen. Vorbohren Ø 3, mit 2 Holzschrauben 5 × 30 festschrauben. Dann die M5-Schrauben
    anziehen und die Madenschrauben der Kupplung.
@@ -451,6 +462,7 @@ Schritt. Die Messwerte gehören ins Prüfprotokoll (Abschnitt 10).
 | Prüfung | Soll |
 |---|---|
 | Rundlauf am Stift: Messuhr am Stiftende, Handrad langsam drehen | ≤ 0,2 mm |
+| Luft zwischen Kupplung und Geberplatte, Handrad einmal drehen | ≥ 2 mm, nichts streift |
 | Kupplung spannungsfrei: M5-Schrauben lösen | Platte springt nicht sichtbar weg |
 | Handrad einmal ganz drehen, dann `e` | „Nullimpulse 1“ oder mehr |
 | Klebeband-Marke am Handrad, 10 volle Umdrehungen von Hand, `e` vorher/nachher | Differenz 24 000 ± 2 Zählschritte |

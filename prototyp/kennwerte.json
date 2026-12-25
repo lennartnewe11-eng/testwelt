@@ -5,7 +5,6 @@
   "kugelnaht_mm": 214,
   "mehrweite_prozent": 2.88,
   "schlitz_mm": 16,
-  "freigabe_mm": 18,
   "trennblech_hinterkante_mm": 16,
   "drehung_koerper_grad": -50.67,
   "drehung_aermel_grad": 55.64,
@@ -52,50 +51,33 @@
     "zufuehrung_mm_s": 16.6,
     "aermel_grad_s": 9.41
   },
-  "klappfinger": [
-    {
-      "finger": "F1",
-      "hoch_bei_stich": 0
-    },
-    {
-      "finger": "F2",
-      "hoch_bei_stich": 1
-    },
-    {
-      "finger": "F3",
-      "hoch_bei_stich": 9
-    },
-    {
-      "finger": "F4",
-      "hoch_bei_stich": 17
-    },
-    {
-      "finger": "F5",
-      "hoch_bei_stich": 25
-    },
-    {
-      "finger": "F6",
-      "hoch_bei_stich": 33
-    },
-    {
-      "finger": "F7",
-      "hoch_bei_stich": 40
-    },
-    {
-      "finger": "F8",
-      "hoch_bei_stich": 48
-    },
-    {
-      "finger": "F9",
-      "hoch_bei_stich": 55
-    },
-    {
-      "finger": "F10",
-      "hoch_bei_stich": 63
-    },
-    {
-      "finger": "F11",
-      "hoch_bei_stich": 71
-    }
-  ]
+  "dosierrolle": {
+    "abstand_nadel_mm": 21,
+    "neben_nadelbahn_mm": -1,
+    "durchmesser_mm": 14,
+    "schritte_je_stich": 181.9,
+    "weg_je_schritt_mm": 0.0137,
+    "lenk_vorsteuerung_grad": [
+      -8,
+      0
+    ],
+    "lenk_regelung_grad": 25,
+    "nahtlinie_am_rollenort_mm": [
+      -1.6,
+      0
+    ]
+  },
+  "messlinie_kamera_mm": 27,
+  "teilstriche": 43,
+  "deckplatte_mm": {
+    "x": [
+      -89,
+      35
+    ],
+    "y": [
+      -150,
+      -14
+    ]
+  },
+  "aermelplatte_neben_naht_mm": 25
 }
